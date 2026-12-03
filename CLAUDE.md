@@ -75,8 +75,25 @@ Schema changes ship as dated, idempotent SQL scripts in `deploy/sql/` (e.g. `202
 - Frontend prefix `app`, standalone components, no NgModules. Features live under `src/app/features/<feature>/`.
 - Stray `.new`, `.txt`, and `.class` files exist in `backend/` and `backend/src/main/java/.../service/` (e.g. `InpatientReportService.new`, `testfrag.txt`, top-level `DamaCountCheck.class`). These are scratch/leftovers — don't edit or compile against them. The same goes for `tmp_test.txt`/`tmp2.txt` at the repo root.
 - Non-code reference material at the repo root: `ext_docs/` (HIS KKM issue records, xlsx/pdf), `stitch_hospital_sultan_ismail_utilities_portal/` (UI design mockups per screen), `pd103.pdf` (the PD103 form layout).
-- The working directory is not a git repository, so there's no history to consult and no diffs to review.
+- Git remote: `https://github.com/mrahimirahman/hsi_utilities` (`main` + feature branches). Commit history is available.
 
 ## Docs worth reading
 
 `docs/` holds the handover (`HSI_UTILITIES_HANDOVER_2026-04-05.md`), the request backlog, and staging / post-deploy checklists. DB setup SQL lives in `notes_05042026.txt` at the repo root. `application.properties` currently points the local backend at `10.29.59.55` (the staging DB, as `root`); the old dev host `10.29.217.205` is commented out. With `ddl-auto=update`, running the backend locally can therefore alter the staging `his_kkm` schema and writes go to staging data — check which URL is active before running write paths. The release env file sets prod/staging config.
+
+## Shared memory (dev notes)
+
+The user develops on more than one laptop. Keep persistent notes (lessons learned, user preferences, pending work) in THIS section so they travel with `git pull`. Do not store them only in Claude's local per-machine memory. Add dated entries; remove ones that become wrong.
+
+**User preferences**
+- The user writes in a Malay/English mix. Support-team and deploy-facing text (the `.bat` files, `README.txt`, `PORTABLE.md`) must be in English (requested 2026-12-03). Existing Malay UI strings still follow the "preserve the original language" rule above.
+
+**Environment gotchas**
+- Sibling project `C:\trae_ai\hpd_utilities` (Hospital Port Dickson) is a copy of this app on the same ports (4200 / 8080 / 8081). Both can run at once without a port error: on 2026-11-25 HPD's `ng serve` bound `[::1]:4200` while HSI bound `0.0.0.0:4200`, so Chrome showed HPD while testing HSI. If you see "HPD"/"Port Dickson" while testing HSI, check listeners (`Get-NetTCPConnection` + process command lines) before debugging code.
+- On the original dev laptop, Maven's default `JAVA_HOME` is JDK 25 and `java` on PATH is 1.8. Build with JDK 17. `prepare-portable.ps1` auto-detects JDK 17 and sets `JAVA_HOME` for the build.
+- Testing `.bat` files from Claude's tools: Git Bash's `timeout` shadows Windows `timeout` (the .bat files call `%SystemRoot%\System32\timeout.exe` for this reason), and `timeout.exe` errors without a real console, so wait loops spin instantly. Run a .bat by its full path (`cmd //c 'C:\...\X.bat'`). A relative name fails with "not recognized". In PowerShell 5.1, `cmd /c "..."` quoting mangles the path.
+- The staging DB `10.29.59.55:3306` is only reachable on the hospital network. Off-site, the backend cannot finish starting.
+
+**Pending**
+- Port the `STOP-HSI.bat` fix (kill a still-booting java and leftover nginx by folder path) to `hpd_utilities/deploy/windows/portable/STOP-HPD.bat`. HPD still has the bug where STOP misses a backend that is not yet listening on 8080. The HPD portable files may not be committed there.
+- Before the first portable deploy: set `SPRING_DATASOURCE_URL` and credentials in the packaged `hsi-utilities-backend.env` to the hospital's DB. `HISFIX_DRY_RUN` stays `true` until the staging dry-run sign-off.
