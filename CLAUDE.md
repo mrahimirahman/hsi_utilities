@@ -44,7 +44,7 @@ cd deploy\windows
 .\build-release.ps1         # builds backend jar + frontend dist, zips into ..\..\release\
 ```
 
-Windows Server alternative (see [deploy/windows/README.md](deploy/windows/README.md), in Malay): `prepare-package.ps1` on the dev laptop builds into `server-package\`, then `install-server.ps1` runs on the server. `release/`, `server-package/` and `server-package.zip` are build outputs — regenerate them, don't hand-edit.
+Windows Server alternative (see [deploy/windows/README.md](deploy/windows/README.md), in Malay): `prepare-package.ps1` on the dev laptop builds into `server-package\`, then `install-server.ps1` runs on the server. Portable alternative for a hospital PC with no services (see [deploy/windows/PORTABLE.md](deploy/windows/PORTABLE.md), in English): `prepare-portable.ps1` bundles the jar, nginx and a jlinked Java 17 into `portable-package\hsi-utilities.zip`; support staff run `START-HSI.bat` / `STOP-HSI.bat` / `STATUS-HSI.bat`. Sources for the .bat files live in `deploy/windows/portable/`. `release/`, `server-package/`, `server-package.zip` and `portable-package/` are build outputs — regenerate them, don't hand-edit.
 
 Full deploy procedure (Ubuntu target `10.29.59.55`, nginx + systemd, backend on port `18080` behind nginx on `8081`) lives in [docs/HSI_UTILITIES_TECHNICAL_DEPLOYMENT_SOP.md](docs/HSI_UTILITIES_TECHNICAL_DEPLOYMENT_SOP.md). Release env file: [deploy/ubuntu/env/hsi-utilities-backend.env](deploy/ubuntu/env/hsi-utilities-backend.env) — this is the source of truth for prod config, NOT `application.properties`.
 
