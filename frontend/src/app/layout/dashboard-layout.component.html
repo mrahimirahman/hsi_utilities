@@ -20,14 +20,21 @@
       <nav class="menu">
         <ng-container *ngFor="let item of visibleMenuItems(); let i = index">
           <div class="menu-group" *ngIf="groupHeading(visibleMenuItems(), i) as heading">{{ heading | t }}</div>
-          <a [routerLink]="item.route"
-             [class.active]="isActive(item)"
-             [attr.aria-current]="isActive(item) ? 'page' : null">
+          <a *ngIf="item.href; else routedItem" [href]="item.href" target="_blank" rel="noopener">
             <span class="material-symbols-outlined">{{ item.icon }}</span>
             <span class="menu-label">{{ item.label | t }}</span>
-            <span class="menu-tag" *ngIf="item.requiresAdmin">Admin</span>
-            <span class="material-symbols-outlined menu-chevron" *ngIf="!item.requiresAdmin">chevron_right</span>
+            <span class="material-symbols-outlined menu-chevron">open_in_new</span>
           </a>
+          <ng-template #routedItem>
+            <a [routerLink]="item.route"
+               [class.active]="isActive(item)"
+               [attr.aria-current]="isActive(item) ? 'page' : null">
+              <span class="material-symbols-outlined">{{ item.icon }}</span>
+              <span class="menu-label">{{ item.label | t }}</span>
+              <span class="menu-tag" *ngIf="item.requiresAdmin">Admin</span>
+              <span class="material-symbols-outlined menu-chevron" *ngIf="!item.requiresAdmin">chevron_right</span>
+            </a>
+          </ng-template>
         </ng-container>
       </nav>
     </div>

@@ -9,11 +9,12 @@ import { I18nService } from '../core/i18n/i18n.service';
 import { LanguageToggleComponent } from '../core/i18n/language-toggle.component';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
 
-// label, shortLabel and group are i18n keys.
+// label, shortLabel and group are i18n keys. An item has either a route (in-app) or an href (opens in a new tab).
 interface MenuItem {
   label: string;
   shortLabel: string;
-  route: string;
+  route?: string;
+  href?: string;
   icon: string;
   requiresAdmin?: boolean;
   exact?: boolean;
@@ -42,7 +43,8 @@ export class DashboardLayoutComponent {
     { label: 'layout.menu.bedClass', shortLabel: 'layout.menuShort.bedClass', route: '/fix/bed-class', icon: 'bed', requiresAdmin: true, group: 'layout.group.hisFix' },
     { label: 'layout.menu.renumberSlots', shortLabel: 'layout.menuShort.renumberSlots', route: '/fix/renumber-slots', icon: 'format_list_numbered', requiresAdmin: true, group: 'layout.group.hisFix' },
     { label: 'layout.menu.scheduleVisibility', shortLabel: 'layout.menuShort.scheduleVisibility', route: '/fix/schedule-visibility', icon: 'visibility', requiresAdmin: true, group: 'layout.group.hisFix' },
-    { label: 'layout.menu.multiWard', shortLabel: 'layout.menuShort.multiWard', route: '/fix/multi-ward', icon: 'call_split', requiresAdmin: true, group: 'layout.group.hisFix' }
+    { label: 'layout.menu.multiWard', shortLabel: 'layout.menuShort.multiWard', route: '/fix/multi-ward', icon: 'call_split', requiresAdmin: true, group: 'layout.group.hisFix' },
+    { label: 'layout.menu.manual', shortLabel: 'layout.menuShort.manual', href: 'assets/manual/manual-pengguna-hsi-utilities.pdf', icon: 'menu_book', group: 'layout.group.help' }
   ];
 
   readonly currentDateLabel = computed(() => this.formatCurrentDate(this.i18n.locale()));
@@ -80,6 +82,9 @@ export class DashboardLayoutComponent {
   }
 
   isActive(item: MenuItem): boolean {
+    if (!item.route) {
+      return false;
+    }
     const url = this.router.url.split('?')[0];
     if (item.route === '/reports') {
       // Audit Log lives under /reports but has its own menu entry.
@@ -114,7 +119,8 @@ export class DashboardLayoutComponent {
 
   private sectionFor(url: string): string {
     const path = url.split('?')[0];
-    const match = [...this.menuItems]
+    const match = this.menuItems
+      .filter((item): item is MenuItem & { route: string } => !!item.route)
       .sort((a, b) => b.route.length - a.route.length)
       .find((item) => path === item.route || path.startsWith(item.route + '/'));
     return match?.label ?? '';

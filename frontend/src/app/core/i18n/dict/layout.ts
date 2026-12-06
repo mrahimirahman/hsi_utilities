@@ -11,6 +11,9 @@ export const LAYOUT_DICT: Dictionary = {
   'layout.footerUnit': { ms: 'Unit Teknologi Maklumat, Hospital Sultan Ismail', en: 'Information Technology Unit, Hospital Sultan Ismail' },
   'layout.timezone': { ms: 'Zon Waktu: Asia/Kuala_Lumpur (MYT)', en: 'Time Zone: Asia/Kuala_Lumpur (MYT)' },
   'layout.group.hisFix': { ms: 'Pembetulan HIS', en: 'HIS Corrections' },
+  'layout.group.help': { ms: 'Bantuan', en: 'Help' },
+  'layout.menu.manual': { ms: 'Manual Pengguna (PDF)', en: 'User Manual (PDF)' },
+  'layout.menuShort.manual': { ms: 'Manual', en: 'Manual' },
 
   'layout.menu.reports': { ms: 'Laporan HSI', en: 'HSI Reports' },
   'layout.menu.discharge': { ms: 'Kemas Kini Masa Discaj', en: 'Update Discharge Time' },

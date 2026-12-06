@@ -1,0 +1,534 @@
+<title>Manual Pengguna HSI Utilities</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: a sticky chapter rail on the left, one reading column on the right; figures run the full column width.
+     Palette follows the app itself (dark navy rail, KKM green accent) so the manual reads as part of the system. */
+  :root {
+    --bg: #f3f5f4;
+    --surface: #ffffff;
+    --fg: #182129;
+    --muted: #5a6872;
+    --border: #d8dfdc;
+    --accent: #177a52;
+    --accent-ink: #0f5a3c;
+    --accent-soft: #e2f1e8;
+    --warn-soft: #fff3d4;
+    --warn-ink: #6f5200;
+    --warn-line: #e3c56a;
+    --rail: #13202e;
+    --rail-fg: #c7d1da;
+    --rail-active: #1f8a5b;
+    --code-bg: #eef2f0;
+    --shadow: 0 1px 2px rgba(16, 32, 24, 0.08), 0 8px 24px rgba(16, 32, 24, 0.06);
+    --font-display: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+    --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', Consolas, ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1419; --surface: #161d24; --fg: #e5eaee; --muted: #9aa7b1; --border: #2b353e;
+      --accent: #3fbf86; --accent-ink: #93e2bb; --accent-soft: #163427; --warn-soft: #3a2f10; --warn-ink: #f0ce6c; --warn-line: #7a6424;
+      --rail: #0b1117; --rail-fg: #aeb9c3; --rail-active: #2f9f6b; --code-bg: #1e272f;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.35);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1419; --surface: #161d24; --fg: #e5eaee; --muted: #9aa7b1; --border: #2b353e;
+    --accent: #3fbf86; --accent-ink: #93e2bb; --accent-soft: #163427; --warn-soft: #3a2f10; --warn-ink: #f0ce6c; --warn-line: #7a6424;
+    --rail: #0b1117; --rail-fg: #aeb9c3; --rail-active: #2f9f6b; --code-bg: #1e272f;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+  a { color: var(--accent-ink); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  code { font-family: var(--font-mono); font-size: 0.92em; background: var(--code-bg); padding: 0.1em 0.4em; border-radius: 4px; }
+
+  .wrap { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 40px; max-width: 1280px; margin: 0 auto; padding-block: 28px 64px; padding-inline: 20px; }
+
+  /* Chapter rail */
+  .toc { position: sticky; top: env(safe-area-inset-top, 0px); align-self: start; max-height: 100vh; overflow: auto; background: var(--rail); color: var(--rail-fg); border-radius: 12px; padding: 20px 16px; }
+  .toc h2 { font: 700 11px/1.3 var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 12px; color: var(--rail-fg); opacity: 0.8; }
+  .toc ol { list-style: none; margin: 0; padding: 0; counter-reset: ch; }
+  .toc li { counter-increment: ch; }
+  .toc a { display: flex; gap: 10px; align-items: baseline; color: inherit; text-decoration: none; padding: 7px 8px; border-radius: 6px; font-size: 14px; line-height: 1.35; }
+  .toc a::before { content: counter(ch); font: 600 11px var(--font-mono); color: var(--rail-fg); opacity: 0.65; min-width: 1.4em; }
+  .toc a:hover { background: rgba(255, 255, 255, 0.08); }
+  .toc a.active { background: var(--rail-active); color: #fff; }
+  .toc a.active::before { color: #fff; opacity: 0.9; }
+  .toc .sub a { font-size: 13px; padding-left: 30px; }
+  .toc .sub a::before { content: none; }
+
+  /* Reading column */
+  .doc { min-width: 0; }
+  .doc > header { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 28px 32px; box-shadow: var(--shadow); margin-bottom: 36px; }
+  .kicker { font: 600 12px/1.3 var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-ink); margin: 0 0 8px; }
+  h1 { font: 800 clamp(28px, 4vw, 40px)/1.15 var(--font-display); margin: 0 0 12px; letter-spacing: -0.01em; text-wrap: balance; }
+  .lede { font-size: 17px; max-width: 68ch; margin: 0 0 18px; color: var(--muted); }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13.5px; color: var(--muted); margin: 0; padding: 0; list-style: none; }
+  .meta b { color: var(--fg); font-weight: 600; }
+
+  section { margin-bottom: 44px; }
+  h2 { font: 700 26px/1.2 var(--font-display); margin: 0 0 6px; letter-spacing: -0.01em; text-wrap: balance; scroll-margin-top: 16px; }
+  h2 .num { color: var(--accent); margin-right: 10px; }
+  h3 { font: 700 19px/1.3 var(--font-display); margin: 30px 0 8px; text-wrap: balance; scroll-margin-top: 16px; }
+  h4 { font: 600 15px/1.3 var(--font-display); margin: 20px 0 6px; letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted); }
+  p, ul, ol { max-width: 72ch; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 5px; }
+  .sec-lead { color: var(--muted); margin-bottom: 18px; }
+
+  /* Numbered task steps */
+  ol.steps { list-style: none; padding: 0; counter-reset: step; max-width: 76ch; }
+  ol.steps > li { counter-increment: step; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); margin: 0; }
+  ol.steps > li:last-child { border-bottom: 1px solid var(--border); }
+  ol.steps > li::before { content: counter(step); display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font: 600 13px var(--font-display); }
+  ol.steps b { font-weight: 600; }
+
+  .note, .warn { max-width: 76ch; border-radius: 10px; padding: 12px 16px; margin: 14px 0 18px; font-size: 15px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; }
+  .note { background: var(--accent-soft); color: var(--fg); }
+  .note .tag { color: var(--accent-ink); }
+  .warn { background: var(--warn-soft); border: 1px solid var(--warn-line); color: var(--fg); }
+  .warn .tag { color: var(--warn-ink); }
+  .tag { font: 700 11px/1.6 var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; padding-top: 3px; }
+
+  /* Figures */
+  figure { margin: 18px 0 26px; counter-increment: fig; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; box-shadow: var(--shadow); }
+  figure img { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--border); }
+  figure.narrow { max-width: 420px; }
+  figure.wide-crop img { max-width: 100%; }
+  figcaption { font-size: 13.5px; color: var(--muted); padding: 10px 6px 2px; }
+  figcaption::before { content: "Rajah " counter(fig) " \2014  "; font-weight: 600; color: var(--accent-ink); }
+  .doc { counter-reset: fig; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin: 10px 0 20px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  th { font: 600 12px/1.4 var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); background: var(--code-bg); }
+  tr:last-child td { border-bottom: 0; }
+  td .pill { display: inline-block; font: 600 11px/1.6 var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); white-space: nowrap; }
+  td .pill.admin { background: var(--rail); color: #fff; }
+
+  .fix-head { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 10px 0 16px; max-width: 76ch; }
+  .fix-head > div { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 14.5px; min-width: 0; }
+  .fix-head h4 { margin: 0 0 4px; }
+
+  @media (max-width: 960px) {
+    .wrap { grid-template-columns: 1fr; gap: 24px; padding-inline: 16px; }
+    .toc { position: static; max-height: none; }
+    .doc > header { padding: 22px 20px; }
+  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+  /* PDF / print: one column, the rail removed, chapters on new pages */
+  @page { size: A4; margin: 14mm 12mm 16mm; }
+  @media print {
+    :root { --bg: #ffffff; --shadow: none; }
+    body { font-size: 11.5pt; }
+    .wrap { display: block; max-width: none; padding: 0; }
+    .toc { display: none; }
+    .doc > header { border: 0; padding: 0 0 18pt; margin-bottom: 18pt; border-bottom: 2px solid var(--accent); border-radius: 0; }
+    section { break-before: page; margin-bottom: 0; }
+    section.no-break { break-before: auto; }
+    h2 { font-size: 20pt; }
+    h3 { font-size: 14pt; }
+    figure, .note, .warn, ol.steps > li, tr { break-inside: avoid; }
+    figure { box-shadow: none; padding: 6px; }
+    a { text-decoration: none; color: inherit; }
+    .toc-print { display: block; }
+  }
+  .toc-print { display: none; }
+  .toc-print ol { columns: 2; gap: 24pt; }
+</style>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Kandungan">
+    <h2>Kandungan</h2>
+    <ol>
+      <li><a href="#pengenalan">Pengenalan</a></li>
+      <li><a href="#log-masuk">Log Masuk</a></li>
+      <li><a href="#navigasi">Navigasi &amp; Bahasa</a></li>
+      <li><a href="#laporan">Laporan HSI</a>
+        <ol class="sub"><li><a href="#pd103">PD103 Bancian Harian Wad</a></li><li><a href="#dama">Data Diagnosis DAMA</a></li></ol>
+      </li>
+      <li><a href="#discaj">Kemas Kini Masa Discaj</a></li>
+      <li><a href="#kematian">Kemas Kini Tarikh Kematian</a></li>
+      <li><a href="#tiket">Laporan Tiket</a></li>
+      <li><a href="#audit">Log Audit</a></li>
+      <li><a href="#pembetulan">Pembetulan HIS</a>
+        <ol class="sub">
+          <li><a href="#fix-pindahan">Lengkapkan Pindahan</a></li>
+          <li><a href="#fix-kunci">Buka Kunci Dokumen</a></li>
+          <li><a href="#fix-lahir">Kemas Kini Masa Lahir</a></li>
+          <li><a href="#fix-status">Status Dokumen</a></li>
+          <li><a href="#fix-encounter">Bendera Encounter Aktif</a></li>
+          <li><a href="#fix-kelas">Kemas Kini Kelas Katil</a></li>
+          <li><a href="#fix-slot">Susun Semula Slot Temujanji</a></li>
+          <li><a href="#fix-jadual">Papar/Sembunyi Jadual</a></li>
+          <li><a href="#fix-wad">Pesakit di Banyak Wad</a></li>
+        </ol>
+      </li>
+      <li><a href="#mesej">Mesej &amp; Penyelesaian Masalah</a></li>
+      <li><a href="#sokongan">Sokongan</a></li>
+    </ol>
+  </nav>
+
+  <main class="doc">
+    <header>
+      <p class="kicker">Hospital Sultan Ismail · Unit Teknologi Maklumat</p>
+      <h1>Manual Pengguna HSI Utilities</h1>
+      <p class="lede">Panduan langkah demi langkah untuk Portal Utiliti &amp; Pelaporan HIS@KKM: laporan HSI, kemas kini masa discaj dan tarikh kematian, laporan tiket, log audit dan sembilan skrin Pembetulan HIS.</p>
+      <ul class="meta">
+        <li><b>Versi</b> 1.0</li>
+        <li><b>Tarikh</b> 7 Disember 2026</li>
+        <li><b>Sistem</b> HSI Utilities (HIS@KKM Utilities Portal)</li>
+        <li><b>Untuk</b> Kakitangan yang diberi kuasa oleh UTM HSI</li>
+      </ul>
+      <div class="toc-print">
+        <h4>Kandungan</h4>
+        <ol>
+          <li>Pengenalan</li><li>Log Masuk</li><li>Navigasi &amp; Bahasa</li><li>Laporan HSI</li><li>Kemas Kini Masa Discaj</li><li>Kemas Kini Tarikh Kematian</li><li>Laporan Tiket</li><li>Log Audit</li><li>Pembetulan HIS</li><li>Mesej &amp; Penyelesaian Masalah</li><li>Sokongan</li>
+        </ol>
+      </div>
+    </header>
+
+    <section id="pengenalan" class="no-break">
+      <h2><span class="num">1</span>Pengenalan</h2>
+      <p class="sec-lead">HSI Utilities ialah portal web dalaman Unit Teknologi Maklumat (UTM) Hospital Sultan Ismail untuk laporan HSI dan pembetulan rekod HIS@KKM yang tidak dapat dibuat melalui skrin HIS biasa.</p>
+      <p>Sistem ini membaca dan menulis terus ke pangkalan data HIS. Oleh itu, setiap perubahan rekod memerlukan <b>No. Tiket</b> (nombor Borang Aduan HIS@KKM atau tiket helpdesk) dan direkodkan dalam jejak audit bersama nama pengguna, masa, nilai sebelum dan nilai selepas.</p>
+
+      <h3>Menu dan hak akses</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Menu</th><th>Kegunaan</th><th>Siapa boleh guna</th></tr></thead>
+          <tbody>
+            <tr><td>Laporan HSI</td><td>PD103 Bancian Harian Wad dan Data Diagnosis DAMA Bulanan. Menu laporan lain disediakan tetapi belum dibina.</td><td><span class="pill">Semua pengguna</span> (kemas kini PD103: <span class="pill admin">Admin</span>)</td></tr>
+            <tr><td>Kemas Kini Masa Discaj</td><td>Membetulkan tarikh dan masa discaj pesakit dalam.</td><td><span class="pill">Semua pengguna</span></td></tr>
+            <tr><td>Kemas Kini Tarikh Kematian</td><td>Membetulkan tarikh dan masa kematian pesakit dalam.</td><td><span class="pill">Semua pengguna</span></td></tr>
+            <tr><td>Laporan Tiket</td><td>Dashboard dan senarai semua kemas kini yang didaftarkan dengan No. Tiket, dengan eksport Excel.</td><td><span class="pill admin">Admin</span></td></tr>
+            <tr><td>Log Audit</td><td>Jejak audit semua transaksi dari setiap modul, dengan nilai sebelum dan selepas.</td><td><span class="pill admin">Admin</span></td></tr>
+            <tr><td>Pembetulan HIS</td><td>Sembilan skrin pembetulan rekod HIS (pindahan, dokumen, masa lahir, encounter, kelas katil, slot temujanji, jadual, wad).</td><td><span class="pill admin">Admin</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Prinsip yang perlu diingat</h3>
+      <ul>
+        <li><b>No. Tiket wajib</b> bagi setiap simpanan (maksimum 50 aksara). Sistem menolak simpanan tanpa tiket.</li>
+        <li><b>Semua perubahan direkod.</b> Jejak audit tidak boleh dipadam melalui sistem ini.</li>
+        <li><b>Cari dahulu, baru simpan.</b> Sistem menyemak nilai semasa dalam HIS sebelum menulis. Jika rekod telah diubah oleh pengguna lain selepas anda mencari, simpanan ditolak dengan mesej <i>"Rekod telah berubah, sila cari semula."</i></li>
+        <li><b>Lencana DRY RUN.</b> Jika lencana kuning <b>DRY RUN</b> muncul pada skrin Pembetulan HIS, sistem sedang dalam mod ujian: pembetulan dijalankan tetapi tidak disimpan. Hubungi UTM jika lencana ini muncul pada pelayan sebenar.</li>
+        <li><b>Data contoh.</b> Semua tangkapan skrin dalam manual ini menggunakan rekod rekaan (MRN HSI000123, "AHMAD BIN ABDULLAH (CONTOH)"). Jangan kongsi tangkapan skrin yang mengandungi data pesakit sebenar.</li>
+      </ul>
+    </section>
+
+    <section id="log-masuk">
+      <h2><span class="num">2</span>Log Masuk</h2>
+      <p class="sec-lead">Sistem diakses melalui pelayar web (Google Chrome atau Microsoft Edge) pada alamat yang diberikan oleh UTM, contohnya <code>http://&lt;alamat-pelayan&gt;:8081</code>.</p>
+      <figure><img src="img/01-log-masuk.jpg" alt="Skrin log masuk HSI Utilities dengan medan User ID dan Kata Laluan"><figcaption>Skrin log masuk. Butang BM / EN di bahagian atas kanan menukar bahasa paparan.</figcaption></figure>
+      <ol class="steps">
+        <li><span>Masukkan <b>User ID</b> dan <b>Kata Laluan</b> yang diberikan oleh UTM. Klik ikon mata untuk memaparkan kata laluan yang ditaip.</span></li>
+        <li><span>Klik <b>Log Masuk</b>. Selepas berjaya, skrin <b>Laporan HSI</b> dipaparkan.</span></li>
+        <li><span>Untuk keluar, klik <b>Log Keluar</b> di bahagian bawah bar sisi. Sesi juga tamat secara automatik selepas pelayar ditutup atau tidak aktif untuk tempoh yang lama; log masuk semula jika mesej "Sesi tamat" muncul.</span></li>
+      </ol>
+      <div class="warn"><span class="tag">Amaran</span><span>Akaun adalah peribadi. Jangan kongsi User ID dengan pengguna lain kerana setiap perubahan direkod atas nama akaun yang log masuk.</span></div>
+    </section>
+
+    <section id="navigasi">
+      <h2><span class="num">3</span>Navigasi &amp; Bahasa</h2>
+      <p class="sec-lead">Skrin utama terbahagi kepada bar sisi (menu), bar atas (lokasi semasa, bahasa dan pengguna) dan kawasan kandungan.</p>
+      <h3>Bar sisi</h3>
+      <figure class="narrow"><img src="img/03-bar-sisi.jpg" alt="Bar sisi dengan senarai menu"><figcaption>Bar sisi. Menu bertanda <b>ADMIN</b> hanya dipaparkan kepada pentadbir. Kumpulan <b>Pembetulan HIS</b> mengandungi sembilan skrin pembetulan.</figcaption></figure>
+      <ul>
+        <li>Menu semasa diserlahkan dengan latar hijau.</li>
+        <li>Kad <b>Kalendar Bertugas</b> di bawah menu memaparkan tarikh hari ini (Masihi dan Hijrah).</li>
+        <li>Nama dan jabatan pengguna yang log masuk dipaparkan di atas butang <b>Log Keluar</b>.</li>
+      </ul>
+      <h3>Bar atas dan bahasa</h3>
+      <figure><img src="img/04-bar-atas.jpg" alt="Bar atas dengan nama hospital, lokasi semasa, butang BM/EN dan pengguna"><figcaption>Bar atas: nama hospital, laluan skrin semasa, butang bahasa <b>BM / EN</b>, lencana peranan dan nama pengguna.</figcaption></figure>
+      <figure class="narrow"><img src="img/24-tukar-bahasa.jpg" alt="Butang tukar bahasa BM dan EN"><figcaption>Klik <b>BM</b> untuk Bahasa Melayu atau <b>EN</b> untuk English. Pilihan disimpan pada pelayar dan kekal selepas log masuk semula.</figcaption></figure>
+      <div class="note"><span class="tag">Nota</span><span>Pertukaran bahasa berlaku serta-merta tanpa memuat semula halaman. Data pesakit, nama wad dan mesej daripada pelayan HIS kekal dalam bahasa asalnya.</span></div>
+      <h3>Paparan mudah alih</h3>
+      <figure class="narrow"><img src="img/25-mudah-alih.jpg" alt="Paparan HSI Utilities pada skrin telefon"><figcaption>Pada skrin kecil, menu utama berada di bar bawah. Butang ☰ di bahagian atas kiri membuka bar sisi penuh. Skrin Pembetulan HIS tidak disertakan dalam bar bawah.</figcaption></figure>
+    </section>
+
+    <section id="laporan">
+      <h2><span class="num">4</span>Laporan HSI</h2>
+      <p class="sec-lead">Menu <b>Laporan HSI</b> ialah skrin pertama selepas log masuk. Setiap modul laporan dipaparkan sebagai kad dengan status <b>Sedia</b> (boleh digunakan) atau <b>Belum Dibina</b>.</p>
+      <figure><img src="img/02-menu-laporan.jpg" alt="Senarai modul laporan HSI"><figcaption>Menu Laporan HSI. Gunakan kotak carian untuk mencari modul mengikut nama atau kata kunci, dan penapis kekerapan (harian, bulanan, tahunan).</figcaption></figure>
+
+      <h3 id="pd103">4.1 PD103 Bancian Harian Wad</h3>
+      <p>Laporan PD103 (PER-PD103, Pin. 2/2009) memaparkan bancian harian satu wad mengikut disiplin: pesakit dibawa dari hari kelmarin, kemasukan, discaj, pindahan dan pesakit yang tinggal pada tengah malam.</p>
+      <figure><img src="img/05-pd103-parameter.jpg" alt="Parameter laporan PD103: Laporan, Wad dan Tarikh Mula"><figcaption>Parameter laporan PD103.</figcaption></figure>
+      <ol class="steps">
+        <li><span>Pilih <b>Laporan</b> (PD103 Bancian Harian Wad), <b>Wad</b> dan <b>Tarikh Mula</b>.</span></li>
+        <li><span>Klik <b>Jana Laporan</b>. Borang bancian dipaparkan dalam susun atur rasmi PD103.</span></li>
+        <li><span>Klik <b>Cetak (Landskap)</b> untuk mencetak. Tetingkap cetakan pelayar dibuka; pilih pencetak atau <i>Save as PDF</i>.</span></li>
+        <li><span>Klik <b>Set Semula</b> untuk mengosongkan parameter.</span></li>
+      </ol>
+      <figure><img src="img/06-pd103-laporan.jpg" alt="Laporan PD103 yang telah dijana"><figcaption>Laporan PD103 yang dijana untuk WAD 04A. Baris 10 dan 18 ialah jumlah yang dikira secara automatik.</figcaption></figure>
+
+      <h4>Mod kemas kini (Admin sahaja)</h4>
+      <p>Pentadbir boleh membetulkan angka PD103 terus pada borang. Perubahan ditulis ke jadual <code>pd104</code> dalam HIS dan setiap sel yang diubah direkod dalam Log Audit.</p>
+      <ol class="steps">
+        <li><span>Selepas laporan dijana, klik <b>Mod Kemas Kini (Admin)</b>. Sel yang boleh diubah bertukar menjadi kotak input.</span></li>
+        <li><span>Ubah angka <b>Lelaki</b> atau <b>Perempuan</b> pada sel berkenaan. Jumlah dikira semula secara automatik.</span></li>
+        <li><span>Masukkan <b>No. Tiket</b> (wajib) dan klik <b>Simpan Perubahan</b>. Klik <b>Batal</b> untuk membuang semua perubahan yang belum disimpan.</span></li>
+      </ol>
+      <figure><img src="img/07-pd103-kemas-kini.jpg" alt="Laporan PD103 dalam mod kemas kini dengan medan No. Tiket"><figcaption>Mod Kemas Kini Aktif. Medan No. Tiket wajib diisi sebelum Simpan.</figcaption></figure>
+      <div class="note"><span class="tag">Nota</span><span>Hanya sel yang nilainya berubah disimpan. Baris jumlah (10 dan 18) tidak boleh diubah secara terus.</span></div>
+
+      <h3 id="dama">4.2 Data Diagnosis DAMA Bulanan</h3>
+      <p>Senarai pesakit dalam dan pesakit harian yang discaj atas risiko sendiri (DAMA, jenis discaj 4) dalam tempoh yang dipilih, bersama diagnosis klinikal dan butiran pesakit.</p>
+      <ol class="steps">
+        <li><span>Masukkan <b>Tarikh Dari</b> dan <b>Tarikh Hingga</b>, kemudian klik <b>Jana</b>.</span></li>
+        <li><span>Semak senarai dan ringkasan (jumlah rekod, pecahan mengikut wad dan diagnosis).</span></li>
+        <li><span>Klik <b>Jana Excel</b> untuk memuat turun fail <code>.xls</code> bagi tempoh yang sama.</span></li>
+      </ol>
+      <figure><img src="img/08-dama.jpg" alt="Laporan Data Diagnosis DAMA Bulanan"><figcaption>Laporan DAMA bagi November 2026 (data contoh).</figcaption></figure>
+      <div class="note"><span class="tag">Nota</span><span>Satu baris dipaparkan bagi setiap diagnosis aktif. Pesakit dengan beberapa diagnosis muncul lebih daripada sekali.</span></div>
+    </section>
+
+    <section id="discaj">
+      <h2><span class="num">5</span>Kemas Kini Masa Discaj</h2>
+      <p class="sec-lead">Membetulkan tarikh dan masa discaj pesakit dalam (encounter jenis IN) terus pada pangkalan data HIS, berdasarkan Borang Aduan HIS@KKM.</p>
+      <ol class="steps">
+        <li><span>Masukkan <b>MRN Pesakit</b> (nombor selepas "HSI", contohnya <code>000123</code>) dan klik <b>Cari Rekod</b>.</span></li>
+        <li><span>Dalam senarai <b>Rekod Admission (IN)</b>, klik <b>Pilih</b> pada encounter yang hendak dibetulkan. Nilai semasa dipaparkan di bawah setiap medan.</span></li>
+        <li><span>Isi <b>Tarikh &amp; Masa Discaj</b>, <b>Tarikh Pra-Discaj</b> dan <b>Masa Pra-Discaj</b>.</span></li>
+        <li><span>Masukkan <b>No. Tiket</b> (wajib) dan <b>Penerangan / Sebab</b> (pilihan, maksimum 500 aksara).</span></li>
+        <li><span>Klik <b>Simpan Perubahan</b> dan sahkan pada tetingkap pengesahan. Mesej "Tarikh discaj berjaya dikemas kini." dipaparkan dan <b>Jejak Audit</b> di bawah dikemas kini.</span></li>
+      </ol>
+      <figure><img src="img/09-discaj-carian.jpg" alt="Hasil carian encounter pesakit pada skrin Kemas Kini Masa Discaj"><figcaption>Langkah 1 dan 2: carian MRN dan senarai encounter pesakit dalam.</figcaption></figure>
+      <figure><img src="img/10-discaj-kemas-kini.jpg" alt="Borang kemas kini tarikh discaj dengan jejak audit"><figcaption>Langkah 3 hingga 5: borang kemas kini, No. Tiket dan Jejak Audit encounter.</figcaption></figure>
+      <div class="note"><span class="tag">Nota</span><span>Masa discaj tidak boleh lebih awal daripada tarikh encounter. Satu simpanan mengemas kini tiga rekod HIS serentak: <code>encounters</code>, <code>enc_discharges</code> dan <code>enc_admissions</code> (tarikh dan masa pra-discaj). Jika tiada nilai yang berubah, sistem memaparkan "Tiada perubahan pada tarikh discaj."</span></div>
+    </section>
+
+    <section id="kematian">
+      <h2><span class="num">6</span>Kemas Kini Tarikh Kematian</h2>
+      <p class="sec-lead">Skrin ini sama dengan Kemas Kini Masa Discaj, tetapi hanya memaparkan encounter yang sudah mempunyai tarikh kematian dan menambah medan <b>Tarikh &amp; Masa Kematian</b>.</p>
+      <ol class="steps">
+        <li><span>Masukkan <b>MRN Pesakit</b> dan klik <b>Cari Rekod</b>. Hanya encounter dalam dengan tarikh kematian disenaraikan.</span></li>
+        <li><span>Klik <b>Pilih</b> pada encounter berkenaan.</span></li>
+        <li><span>Isi <b>Tarikh &amp; Masa Kematian</b> serta tarikh dan masa discaj (biasanya sama dengan masa kematian).</span></li>
+        <li><span>Masukkan <b>No. Tiket</b>, klik <b>Simpan Perubahan</b> dan sahkan.</span></li>
+      </ol>
+      <figure><img src="img/11-kematian-kemas-kini.jpg" alt="Borang Kemas Kini Tarikh Kematian"><figcaption>Borang Kemas Kini Tarikh Kematian dengan medan Tarikh &amp; Masa Kematian.</figcaption></figure>
+      <div class="warn"><span class="tag">Amaran</span><span>Masa kematian tidak boleh lebih awal daripada tarikh encounter. Pastikan nilai yang dimasukkan sama dengan sijil kematian sebelum menyimpan.</span></div>
+    </section>
+
+    <section id="tiket">
+      <h2><span class="num">7</span>Laporan Tiket</h2>
+      <p class="sec-lead">Untuk pentadbir. Memaparkan semua kemas kini yang didaftarkan dengan No. Tiket dari semua modul: masa discaj, tarikh kematian, PD103 dan Pembetulan HIS.</p>
+      <ol class="steps">
+        <li><span>Pilih <b>Dari Tarikh</b> dan <b>Hingga Tarikh</b> (tempoh maksimum 366 hari). Bulan semasa dipilih secara lalai.</span></li>
+        <li><span>Klik <b>Jana Dashboard</b> untuk ringkasan: jumlah tiket, jumlah transaksi, pecahan mengikut modul, carta harian dan pengguna teratas.</span></li>
+        <li><span>Klik <b>Jana Laporan</b> untuk senarai penuh tiket, atau <b>Eksport Excel</b> untuk memuat turun senarai yang sama sebagai fail <code>.xls</code>.</span></li>
+      </ol>
+      <figure><img src="img/12-tiket-dashboard.jpg" alt="Dashboard Laporan Tiket"><figcaption>Dashboard Laporan Tiket.</figcaption></figure>
+      <figure><img src="img/13-tiket-senarai.jpg" alt="Senarai tiket dalam Laporan Tiket"><figcaption>Senarai tiket: No. Tiket, modul, tarikh, pengguna, MRN atau wad, ringkasan perubahan dan sebab.</figcaption></figure>
+      <div class="note"><span class="tag">Nota</span><span>Rekod yang disimpan sebelum No. Tiket diwajibkan tidak mempunyai tiket dan tidak dipaparkan di sini. Gunakan <b>Log Audit</b> untuk melihat semua rekod.</span></div>
+    </section>
+
+    <section id="audit">
+      <h2><span class="num">8</span>Log Audit</h2>
+      <p class="sec-lead">Untuk pentadbir. Jejak audit lengkap setiap transaksi dari semua modul, termasuk rekod tanpa No. Tiket, dengan nilai sebelum dan selepas bagi setiap medan.</p>
+      <ol class="steps">
+        <li><span>Tetapkan <b>Dari Tarikh</b> dan <b>Hingga Tarikh</b> (lalai: 30 hari terakhir).</span></li>
+        <li><span>Pilih <b>Modul</b> jika perlu, atau taip <b>No. Tiket, MRN, encounter, wad atau nama pengguna</b> dalam kotak <b>Carian</b>.</span></li>
+        <li><span>Klik <b>Muat Semula</b>. Klik <b>Set Semula</b> untuk kembali kepada penapis lalai.</span></li>
+      </ol>
+      <figure><img src="img/14-log-audit.jpg" alt="Skrin Log Audit Transaksi"><figcaption>Log Audit Transaksi. Setiap baris memaparkan masa, pengguna, modul, No. Tiket, rekod yang terlibat, perubahan (nilai lama dicoret, nilai baharu berlatar hijau) dan sebab.</figcaption></figure>
+      <ul>
+        <li>Kad <b>Tanpa No. Tiket</b> mengira rekod lama yang disimpan sebelum No. Tiket diwajibkan.</li>
+        <li>Medan yang tidak berubah dipaparkan pudar.</li>
+        <li>Bagi transaksi PD103, butang <b>Buka Laporan</b> membuka borang PD103 wad dan tarikh berkenaan.</li>
+        <li>Paling banyak 1,000 transaksi terkini dipaparkan. Jika amaran "Terlalu banyak rekod" muncul, kecilkan tempoh atau tambah penapis.</li>
+      </ul>
+    </section>
+
+    <section id="pembetulan">
+      <h2><span class="num">9</span>Pembetulan HIS</h2>
+      <p class="sec-lead">Untuk pentadbir. Sembilan skrin pembetulan rekod HIS yang biasa diminta melalui Borang Aduan HIS@KKM. Semua skrin mengikut corak empat langkah yang sama.</p>
+      <h3>Corak empat langkah</h3>
+      <ol class="steps">
+        <li><span><b>Cari Rekod Pesakit.</b> Masukkan MRN (atau pilih jadual, sumber dan tarikh bagi slot temujanji) dan klik <b>Cari Rekod</b>.</span></li>
+        <li><span><b>Pilih rekod.</b> Klik <b>Pilih</b>, butang radio atau kotak semak pada baris yang salah. Baris yang betul dibiarkan.</span></li>
+        <li><span><b>Sahkan Pembetulan.</b> Semak ringkasan <b>Perubahan</b>, isi nilai baharu (jika ada), <b>No. Tiket</b> (wajib) dan <b>Penerangan / Sebab</b>, kemudian klik <b>Simpan Perubahan</b>. Tetingkap pengesahan memaparkan perubahan dan No. Tiket; klik <b>OK</b> untuk meneruskan.</span></li>
+        <li><span><b>Audit Trail.</b> Sejarah pembetulan bagi pesakit atau rekod ini dipaparkan di bawah (sebelum → selepas).</span></li>
+      </ol>
+      <div class="note"><span class="tag">Nota</span><span>Sebelum menulis, sistem mengunci rekod dan membandingkan nilai semasa dalam HIS dengan nilai yang dipaparkan semasa carian. Jika berbeza, simpanan ditolak dengan "Rekod telah berubah, sila cari semula." Jika nilai baharu sama dengan nilai semasa, mesej "Tiada perubahan." dipaparkan.</span></div>
+
+      <h3 id="fix-pindahan">9.1 Lengkapkan Pindahan (Out Waiting)</h3>
+      <div class="fix-head">
+        <div><h4>Bila digunakan</h4>Pesakit sudah dipindahkan ke wad lain tetapi masih tersangkut dalam senarai <i>Out Waiting</i> wad asal.</div>
+        <div><h4>Apa yang berubah</h4>Pemindahan ditandakan sebagai disahkan (<code>transfer_confirmed</code> 0 → 1) dalam <code>enc_transfers</code>.</div>
+      </div>
+      <ol class="steps">
+        <li><span>Masukkan MRN dan klik <b>Cari Rekod</b>. Senarai <b>Pemindahan Belum Disahkan</b> dipaparkan.</span></li>
+        <li><span>Klik <b>Pilih</b> pada pemindahan yang betul. Semak wad asal, wad destinasi dan masa pindah.</span></li>
+        <li><span>Isi <b>No. Tiket</b> dan sebab, klik <b>Simpan Perubahan</b> dan sahkan.</span></li>
+      </ol>
+      <figure><img src="img/15-fix-pindahan.jpg" alt="Skrin Lengkapkan Pindahan (Out Waiting)"><figcaption>Lengkapkan Pindahan: pemindahan dipilih dan ringkasan perubahan pada langkah 3.</figcaption></figure>
+
+      <h3 id="fix-kunci">9.2 Buka Kunci Dokumen</h3>
+      <div class="fix-head">
+        <div><h4>Bila digunakan</h4>Dokumen klinikal tidak dapat dibuka kerana masih "dibuka" oleh pengguna lain (sesi terputus).</div>
+        <div><h4>Apa yang berubah</h4>Kunci dilepaskan (<code>access_flag</code> 1 → 0) dan masa tutup direkod dalam <code>document_detail_access</code>.</div>
+      </div>
+      <ol class="steps">
+        <li><span>Masukkan MRN dan klik <b>Cari Rekod</b>. Hanya dokumen terkunci bagi encounter 90 hari terakhir disenaraikan.</span></li>
+        <li><span>Tandakan satu atau lebih dokumen (maksimum 50). Kotak semak di pengepala memilih semua.</span></li>
+        <li><span>Isi <b>No. Tiket</b> dan sebab, klik <b>Simpan Perubahan</b> dan sahkan. Satu rekod audit dibuat bagi setiap dokumen.</span></li>
+      </ol>
+      <figure><img src="img/16-fix-buka-kunci.jpg" alt="Skrin Buka Kunci Dokumen"><figcaption>Buka Kunci Dokumen: senarai dokumen terkunci dengan kotak semak.</figcaption></figure>
+
+      <h3 id="fix-lahir">9.3 Kemas Kini Masa Lahir</h3>
+      <div class="fix-head">
+        <div><h4>Bila digunakan</h4>Masa lahir pesakit (biasanya bayi baru lahir) salah atau kosong dalam rekod pesakit.</div>
+        <div><h4>Apa yang berubah</h4><code>person_birthtime</code> dalam jadual <code>persons</code> (format HH:mm).</div>
+      </div>
+      <ol class="steps">
+        <li><span>Masukkan MRN dan klik <b>Cari Rekod</b>. Tarikh lahir dan masa lahir semasa dipaparkan.</span></li>
+        <li><span>Klik <b>Pilih</b> pada pesakit berkenaan.</span></li>
+        <li><span>Masukkan <b>Masa Lahir Baharu</b> (format 24 jam, HH:mm), isi <b>No. Tiket</b> dan sebab, klik <b>Simpan Perubahan</b> dan sahkan.</span></li>
+      </ol>
+      <figure><img src="img/17-fix-masa-lahir.jpg" alt="Skrin Kemas Kini Masa Lahir"><figcaption>Kemas Kini Masa Lahir: medan Masa Lahir Baharu pada langkah 3.</figcaption></figure>
+
+      <h3 id="fix-status">9.4 Status Dokumen (Tanda Ralat)</h3>
+      <div class="fix-head">
+        <div><h4>Bila digunakan</h4>Dokumen yang telah dihantar (<i>Submitted</i>) perlu ditanda sebagai ralat (<i>Mark as Error</i>), atau sebaliknya.</div>
+        <div><h4>Apa yang berubah</h4><code>status_code</code> dalam <code>document_detail</code> ditukar antara <code>01</code> (Submitted) dan <code>107</code> (Mark as Error).</div>
+      </div>
+      <ol class="steps">
+        <li><span>Masukkan MRN dan klik <b>Cari Rekod</b>. Dokumen berstatus Submitted atau Mark as Error bagi encounter 90 hari terakhir disenaraikan.</span></li>
+        <li><span>Pilih butang radio pada dokumen berkenaan. Ringkasan menunjukkan status semasa dan status baharu.</span></li>
+        <li><span>Isi <b>No. Tiket</b> dan sebab, klik <b>Simpan Perubahan</b> dan sahkan.</span></li>
+      </ol>
+      <figure><img src="img/18-fix-status-dokumen.jpg" alt="Skrin Status Dokumen (Tanda Ralat)"><figcaption>Status Dokumen: dokumen Submitted dipilih untuk ditanda sebagai ralat.</figcaption></figure>
+      <div class="note"><span class="tag">Nota</span><span>Status lain (contohnya draf atau batal) tidak boleh ditukar melalui skrin ini.</span></div>
+
+      <h3 id="fix-encounter">9.5 Bendera Encounter Aktif</h3>
+      <div class="fix-head">
+        <div><h4>Bila digunakan</h4>Pesakit tidak boleh di-<i>arrive</i> di wad; HIS memaparkan mesej "Please Discharge Patient in ED First".</div>
+        <div><h4>Apa yang berubah</h4><code>encounter_active</code> dalam <code>encounters</code> ditetapkan kepada 0 (tidak aktif) atau 1 (aktif).</div>
+      </div>
+      <ol class="steps">
+        <li><span>Masukkan MRN dan klik <b>Cari Rekod</b>. 20 encounter terkini dipaparkan dengan nilai aktif semasa, tarikh discaj dan lokasi.</span></li>
+        <li><span>Pilih butang radio pada encounter yang salah.</span></li>
+        <li><span>Pilih <b>Nilai encounter_active baharu</b> (0 atau 1), isi <b>No. Tiket</b> dan sebab, klik <b>Simpan Perubahan</b> dan sahkan.</span></li>
+      </ol>
+      <figure><img src="img/19-fix-encounter-aktif.jpg" alt="Skrin Bendera Encounter Aktif"><figcaption>Bendera Encounter Aktif: encounter dipilih dan nilai baharu 0 (tidak aktif).</figcaption></figure>
+
+      <h3 id="fix-kelas">9.6 Kemas Kini Kelas Katil</h3>
+      <div class="fix-head">
+        <div><h4>Bila digunakan</h4>Kelas katil pada admission didaftarkan salah.</div>
+        <div><h4>Apa yang berubah</h4><code>class_code</code> dalam <code>enc_admissions</code>, dipilih daripada senarai kelas aktif.</div>
+      </div>
+      <ol class="steps">
+        <li><span>Masukkan MRN dan klik <b>Cari Rekod</b>. Admission pada encounter dalam-pesakit terkini disenaraikan.</span></li>
+        <li><span>Pilih butang radio pada admission berkenaan.</span></li>
+        <li><span>Pilih <b>Kelas baharu</b>, isi <b>No. Tiket</b> dan sebab, klik <b>Simpan Perubahan</b> dan sahkan.</span></li>
+      </ol>
+      <figure><img src="img/20-fix-kelas-katil.jpg" alt="Skrin Kemas Kini Kelas Katil"><figcaption>Kemas Kini Kelas Katil: kelas baharu dipilih daripada senarai dan Audit Trail pesakit di bawah.</figcaption></figure>
+
+      <h3 id="fix-slot">9.7 Susun Semula Slot Temujanji</h3>
+      <div class="fix-head">
+        <div><h4>Bila digunakan</h4>Nombor slot temujanji satu sumber pada satu tarikh bercelaru: ada jurang atau nombor berganda selepas pembatalan.</div>
+        <div><h4>Apa yang berubah</h4><code>reserve_index</code> dalam <code>app_reservations</code> disusun semula kepada 1, 2, 3, … bagi slot aktif. Slot dibatalkan tidak diubah.</div>
+      </div>
+      <ol class="steps">
+        <li><span>Pilih <b>Jadual</b>, <b>Sumber</b> dan <b>Tarikh</b>, kemudian klik <b>Cari Rekod</b>.</span></li>
+        <li><span>Semak <b>pratonton</b>: lajur Pratonton menunjukkan nombor lama → nombor baharu bagi setiap slot yang akan berubah.</span></li>
+        <li><span>Isi <b>No. Tiket</b> dan sebab, klik <b>Simpan Perubahan</b> dan sahkan. Senarai dimuat semula dengan nombor baharu.</span></li>
+      </ol>
+      <figure><img src="img/21-fix-susun-slot.jpg" alt="Skrin Susun Semula Slot Temujanji"><figcaption>Susun Semula Slot Temujanji: pratonton 3 slot yang akan dinomborkan semula.</figcaption></figure>
+
+      <h3 id="fix-jadual">9.8 Papar/Sembunyi Jadual</h3>
+      <div class="fix-head">
+        <div><h4>Bila digunakan</h4>Jadual klinik tersembunyi sehingga temujanji pesakit tidak dapat dibuka, atau jadual yang dibuka sementara perlu disembunyikan semula.</div>
+        <div><h4>Apa yang berubah</h4><code>schedule_is_hidden</code> dalam <code>app_schedules</code> (0 = dipaparkan, 1 = tersembunyi).</div>
+      </div>
+      <ol class="steps">
+        <li><span>Pilih <b>Cari mengikut</b> MRN pesakit atau nama jadual, taip nilai dan klik <b>Cari Jadual</b>.</span></li>
+        <li><span>Klik <b>Paparkan</b> atau <b>Sembunyikan</b> pada jadual berkenaan.</span></li>
+        <li><span>Isi <b>No. Tiket</b> dan sebab, klik <b>Simpan Perubahan</b> dan sahkan.</span></li>
+        <li><span>Pada hujung hari, kad <b>Dibuka hari ini</b> menyenaraikan jadual yang dipaparkan hari ini dan masih kelihatan. Isi No. Tiket, kemudian klik <b>Sembunyikan semula semua</b> untuk menyembunyikan semuanya dalam satu tindakan.</span></li>
+      </ol>
+      <figure><img src="img/22-fix-papar-jadual.jpg" alt="Skrin Papar/Sembunyi Jadual"><figcaption>Papar/Sembunyi Jadual: carian mengikut nama, kad Dibuka hari ini dan ringkasan perubahan.</figcaption></figure>
+
+      <h3 id="fix-wad">9.9 Pesakit di Banyak Wad</h3>
+      <div class="fix-head">
+        <div><h4>Bila digunakan</h4>Pesakit dipaparkan di beberapa wad serentak kerana bendera kemasukan atau pemindahan tertinggal selepas pindah wad.</div>
+        <div><h4>Apa yang berubah</h4><code>admission_active</code> / <code>admission_confirmed</code> dalam <code>enc_admissions</code> dan <code>transfer_confirmed</code> dalam <code>enc_transfers</code>, hanya pada baris yang ditandakan.</div>
+      </div>
+      <ol class="steps">
+        <li><span>Masukkan MRN dan klik <b>Cari Rekod</b>. Encounter dalam-pesakit terkini dipaparkan; tukar encounter melalui senarai juntai jika perlu.</span></li>
+        <li><span>Dalam jadual <b>Kemasukan</b> dan <b>Pemindahan</b>, tandakan kotak <b>Betulkan</b> hanya pada baris yang salah, kemudian pilih nilai 0 atau 1 yang betul bagi setiap bendera.</span></li>
+        <li><span>Semak ringkasan <b>Perubahan</b>, isi <b>No. Tiket</b> dan sebab, klik <b>Simpan Perubahan</b> dan sahkan.</span></li>
+      </ol>
+      <figure><img src="img/23-fix-banyak-wad.jpg" alt="Skrin Pesakit di Banyak Wad"><figcaption>Pesakit di Banyak Wad: baris kemasukan wad lama ditandakan dan ditetapkan kepada tidak aktif.</figcaption></figure>
+      <div class="warn"><span class="tag">Amaran</span><span>Tiada butang "kosongkan semua wad lain". Penginapan sebenar yang terdahulu dan pemindahan yang sudah disahkan biasanya dibiarkan; betulkan hanya baris yang menyebabkan pesakit muncul di wad yang salah.</span></div>
+    </section>
+
+    <section id="mesej">
+      <h2><span class="num">10</span>Mesej &amp; Penyelesaian Masalah</h2>
+      <p class="sec-lead">Mesej yang biasa dipaparkan oleh sistem dan tindakan yang perlu diambil.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mesej</th><th>Maksud</th><th>Tindakan</th></tr></thead>
+          <tbody>
+            <tr><td>Sila masukkan No. Tiket.</td><td>Simpanan dicuba tanpa No. Tiket.</td><td>Isi No. Tiket (maksimum 50 aksara) dan klik Simpan semula.</td></tr>
+            <tr><td>Rekod telah berubah, sila cari semula.</td><td>Nilai dalam HIS sudah berbeza daripada nilai yang dipaparkan; pengguna lain mungkin telah mengubahnya.</td><td>Klik Cari Rekod semula, semak nilai terkini dan ulang pembetulan jika masih perlu.</td></tr>
+            <tr><td>Tiada perubahan.</td><td>Nilai baharu sama dengan nilai semasa.</td><td>Tiada tindakan diperlukan, atau semak sama ada rekod yang betul dipilih.</td></tr>
+            <tr><td>Sila masukkan MRN pesakit.</td><td>Kotak MRN kosong atau tidak mengandungi nombor.</td><td>Taip nombor MRN (dengan atau tanpa awalan HSI).</td></tr>
+            <tr><td>Tiada rekod dijumpai.</td><td>MRN tidak wujud, atau rekod berada di luar skop skrin (contohnya encounter lebih daripada 90 hari bagi dokumen).</td><td>Semak MRN. Jika rekod lebih lama daripada skop skrin, hubungi UTM.</td></tr>
+            <tr><td>Hanya pengguna ADMIN boleh …</td><td>Menu ini terhad kepada pentadbir.</td><td>Minta pentadbir membuat pembetulan, atau mohon hak akses daripada UTM.</td></tr>
+            <tr><td>Sesi tamat. Sila log masuk semula.</td><td>Sesi log masuk telah tamat.</td><td>Log masuk semula. Data yang belum disimpan perlu dimasukkan semula.</td></tr>
+            <tr><td>Ralat pangkalan data, sila hubungi pentadbir.</td><td>Pelayan tidak dapat menghubungi pangkalan data HIS.</td><td>Cuba sebentar lagi. Jika berterusan, laporkan kepada UTM bersama masa kejadian.</td></tr>
+            <tr><td>Lencana DRY RUN pada skrin Pembetulan HIS</td><td>Sistem dalam mod ujian; pembetulan tidak disimpan.</td><td>Hubungi UTM. Jangan tutup tiket aduan berdasarkan pembetulan dalam mod ini.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Masalah lain</h3>
+      <ul>
+        <li><b>Paparan tidak dikemas kini selepas naik taraf.</b> Tekan <b>Ctrl + F5</b> untuk memuat semula pelayar tanpa cache.</li>
+        <li><b>Butang Cetak tidak membuka tetingkap cetakan.</b> Pastikan pelayar tidak menyekat tetingkap timbul bagi alamat sistem.</li>
+        <li><b>Fail Excel tidak dimuat turun.</b> Semak tetapan muat turun pelayar; fail disimpan dalam folder <i>Downloads</i> dengan nama <code>laporan-tiket-…xls</code> atau <code>data-diagnosis-dama-…xls</code>.</li>
+      </ul>
+    </section>
+
+    <section id="sokongan">
+      <h2><span class="num">11</span>Sokongan</h2>
+      <p>Untuk bantuan, hak akses baharu atau pembetulan yang tidak disokong oleh skrin sedia ada, hubungi <b>Unit Teknologi Maklumat, Hospital Sultan Ismail</b> melalui saluran helpdesk biasa.</p>
+      <p>Sertakan maklumat berikut supaya aduan dapat ditindak dengan cepat:</p>
+      <ul>
+        <li>No. Tiket atau nombor Borang Aduan HIS@KKM</li>
+        <li>MRN pesakit dan nombor encounter (jika berkaitan)</li>
+        <li>Nama skrin dan langkah yang dibuat</li>
+        <li>Mesej ralat yang dipaparkan dan masa kejadian</li>
+      </ul>
+      <p class="sec-lead">Rekod lengkap setiap perubahan boleh disemak oleh pentadbir melalui <b>Log Audit</b> dan <b>Laporan Tiket</b>.</p>
+    </section>
+  </main>
+</div>
+
+<script>
+  // Highlight the chapter in view on the rail; harmless when printed (the rail is hidden).
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+    var targets = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+    if (!('IntersectionObserver' in window) || !targets.length) return;
+    var current = null;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) current = e.target.id; });
+      links.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + current); });
+    }, { rootMargin: '-10% 0px -70% 0px' });
+    targets.forEach(function (t) { io.observe(t); });
+  })();
+</script>
