@@ -25,6 +25,9 @@ export class HisFixShellComponent {
   @Input() dryRun = false;
   @Input() auditEntries: HisFixAuditEntry[] = [];
   @Input() canApply = false;
+  // Screens whose new-value input lives in the shellForm slot (birth time, bed class, encounter flag)
+  // must show the form before canApply can become true; null means "same as canApply".
+  @Input() formVisible: boolean | null = null;
   // Text shown in the window.confirm step, listing the change about to be made.
   // Screens pass already-translated text; empty falls back to the shell's own default.
   @Input() confirmText = '';
@@ -48,6 +51,10 @@ export class HisFixShellComponent {
       next: (mode) => this.serverDryRun.set(mode.dryRun),
       error: () => this.serverDryRun.set(false)
     });
+  }
+
+  get showForm(): boolean {
+    return this.formVisible ?? this.canApply;
   }
 
   onApply(): void {

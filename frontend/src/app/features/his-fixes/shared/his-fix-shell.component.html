@@ -23,7 +23,7 @@
     </div>
     <div class="card-body step-body">
       <ng-content select="[shellSearch]"></ng-content>
-      <div class="alert alert-error" role="alert" *ngIf="errorMessage && !canApply">
+      <div class="alert alert-error" role="alert" *ngIf="errorMessage && !showForm">
         <span class="material-symbols-outlined">error</span>
         <span>{{ errorMessage }}</span>
       </div>
@@ -32,7 +32,7 @@
 
   <ng-content select="[shellResults]"></ng-content>
 
-  <section class="card" *ngIf="canApply">
+  <section class="card" *ngIf="showForm">
     <div class="card-header">
       <h2 class="card-title"><span class="step-badge">3</span> {{ 'hisfix.shell.step3' | t }}</h2>
     </div>
@@ -67,7 +67,7 @@
         {{ 'hisfix.shell.auditNote' | t }}
       </span>
       <div class="footer-actions">
-        <button class="btn btn-primary" type="button" (click)="onApply()" [disabled]="busy">
+        <button class="btn btn-primary" type="button" (click)="onApply()" [disabled]="busy || !canApply">
           <span class="material-symbols-outlined" [class.spin]="busy">{{ busy ? 'progress_activity' : 'save' }}</span>
           {{ (busy ? 'common.saving' : 'hisfix.shell.saveChanges') | t }}
         </button>
@@ -75,7 +75,7 @@
     </div>
   </section>
 
-  <div class="alert alert-success" role="status" *ngIf="successMessage && !canApply">
+  <div class="alert alert-success" role="status" *ngIf="successMessage && !showForm">
     <span class="material-symbols-outlined">check_circle</span>
     <span>{{ successMessage }}</span>
   </div>
