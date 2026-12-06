@@ -1,7 +1,7 @@
 <app-his-fix-shell
-  title="Update Bed Class"
+  [title]="'hisfix.bedClass.title' | t"
   icon="bed"
-  description="Kelas katil (class_code) pada admission salah. Cari MRN, pilih admission pada encounter dalam-pesakit terkini dan pilih kelas yang betul daripada senarai kelas aktif."
+  [description]="'hisfix.bedClass.description' | t"
   [busy]="isSaving()"
   [errorMessage]="errorMessage()"
   [successMessage]="successMessage()"
@@ -15,24 +15,24 @@
 
   <div shellSearch class="search-row">
     <label class="field search-field">
-      <span class="field-label">MRN Pesakit</span>
-      <input class="input" type="text" [(ngModel)]="mrn" (keyup.enter)="search()" placeholder="cth. 321155">
+      <span class="field-label">{{ 'hisfix.shell.patientMrn' | t }}</span>
+      <input class="input" type="text" [(ngModel)]="mrn" (keyup.enter)="search()" [placeholder]="'hisfix.shell.mrnPlaceholder' | t">
     </label>
     <button class="btn btn-primary" type="button" (click)="search()" [disabled]="isSearching() || isSaving()">
       <span class="material-symbols-outlined" [class.spin]="isSearching()">{{ isSearching() ? 'progress_activity' : 'search' }}</span>
-      {{ isSearching() ? 'Mencari...' : 'Cari Rekod' }}
+      {{ (isSearching() ? 'common.searching' : 'hisfix.shell.searchRecords') | t }}
     </button>
   </div>
 
   <section shellResults class="card" *ngIf="hasSearched()">
     <div class="card-header">
-      <h2 class="card-title"><span class="step-badge">2</span> Admission</h2>
-      <span class="badge badge-neutral" *ngIf="rows().length > 0">{{ rows().length }} rekod dijumpai</span>
+      <h2 class="card-title"><span class="step-badge">2</span> {{ 'hisfix.bedClass.resultsTitle' | t }}</h2>
+      <span class="badge badge-neutral" *ngIf="rows().length > 0">{{ 'hisfix.shell.recordsFound' | t: { n: rows().length } }}</span>
     </div>
 
     <div class="empty-state" *ngIf="!isSearching() && rows().length === 0 && !errorMessage()">
       <span class="material-symbols-outlined">search_off</span>
-      <span>Tiada admission dijumpai untuk MRN ini.</span>
+      <span>{{ 'hisfix.bedClass.empty' | t }}</span>
     </div>
 
     <div class="table-wrap" *ngIf="rows().length > 0">
@@ -40,19 +40,19 @@
         <thead>
           <tr>
             <th></th>
-            <th>MRN</th>
-            <th>Admission</th>
-            <th>Wad</th>
-            <th>Katil</th>
-            <th>Kelas</th>
-            <th>Active</th>
-            <th>Confirmed</th>
+            <th>{{ 'common.mrn' | t }}</th>
+            <th>{{ 'hisfix.bedClass.colAdmission' | t }}</th>
+            <th>{{ 'common.ward' | t }}</th>
+            <th>{{ 'hisfix.bedClass.colBed' | t }}</th>
+            <th>{{ 'hisfix.bedClass.colClass' | t }}</th>
+            <th>{{ 'hisfix.bedClass.colActive' | t }}</th>
+            <th>{{ 'hisfix.bedClass.colConfirmed' | t }}</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let row of rows()" [class.is-selected]="selectedId() === row.admissionId">
             <td>
-              <input type="radio" name="admission" [checked]="selectedId() === row.admissionId" (change)="select(row)" [disabled]="isSaving()" [attr.aria-label]="'Pilih admission ' + row.admissionId">
+              <input type="radio" name="admission" [checked]="selectedId() === row.admissionId" (change)="select(row)" [disabled]="isSaving()" [attr.aria-label]="'hisfix.bedClass.selectAria' | t: { id: row.admissionId }">
             </td>
             <td class="mono">{{ row.patientMrn }}</td>
             <td class="mono">{{ row.admissionId }}</td>
@@ -70,15 +70,15 @@
   <div shellForm *ngIf="selected() as row">
     <dl class="summary-strip">
       <div>
-        <dt class="label-caps">Admission / Kelas Semasa</dt>
+        <dt class="label-caps">{{ 'hisfix.bedClass.currentClass' | t }}</dt>
         <dd class="mono">{{ row.admissionId }}: {{ row.classCode || '-' }} {{ row.classDesc || '' }}</dd>
       </div>
     </dl>
-    <p class="muted" *ngIf="!row.classCode">Kelas asal kosong; rekod ini tidak boleh dibetulkan di sini.</p>
+    <p class="muted" *ngIf="!row.classCode">{{ 'hisfix.bedClass.noOriginalClass' | t }}</p>
     <label class="field">
-      <span class="field-label">Kelas baharu</span>
+      <span class="field-label">{{ 'hisfix.bedClass.newClassLabel' | t }}</span>
       <select class="input" [ngModel]="newClass()" (ngModelChange)="setNewClass($event)" [disabled]="isSaving()">
-        <option value="">-- Pilih kelas --</option>
+        <option value="">{{ 'hisfix.bedClass.selectClass' | t }}</option>
         <option *ngFor="let option of classes()" [value]="option.classCode">{{ option.classCode }} — {{ option.classDesc || '' }}</option>
       </select>
     </label>

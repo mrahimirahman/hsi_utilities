@@ -1,8 +1,8 @@
 <app-his-fix-shell
-  title="Susun Semula Slot Temujanji"
+  [title]="'hisfix.renumberSlots.title' | t"
   icon="format_list_numbered"
-  auditSubtitle="Sejarah pembetulan untuk sumber ini"
-  description="Nombor slot temujanji (reserve_index) bercelaru: ada jurang atau nombor berganda. Pilih jadual, sumber dan tarikh, semak pratonton, kemudian susun semula slot aktif kepada 1..N (slot dibatalkan tidak diubah)."
+  [auditSubtitle]="'hisfix.renumberSlots.auditSubtitle' | t"
+  [description]="'hisfix.renumberSlots.description' | t"
   [busy]="isSaving()"
   [errorMessage]="errorMessage()"
   [successMessage]="successMessage()"
@@ -16,43 +16,43 @@
 
   <div shellSearch class="search-row">
     <label class="field">
-      <span class="field-label">Jadual</span>
+      <span class="field-label">{{ 'hisfix.renumberSlots.scheduleLabel' | t }}</span>
       <select class="input" [ngModel]="scheduleCode" (ngModelChange)="onScheduleChange($event)" [disabled]="isSearching() || isSaving()">
-        <option value="">-- Pilih jadual --</option>
-        <option *ngFor="let option of schedules()" [value]="option.code">{{ option.name || option.code }} ({{ option.code }}){{ option.hidden ? ' - tersembunyi' : '' }}</option>
+        <option value="">{{ 'hisfix.renumberSlots.selectSchedule' | t }}</option>
+        <option *ngFor="let option of schedules()" [value]="option.code">{{ option.name || option.code }} ({{ option.code }}){{ option.hidden ? ' - ' + ('hisfix.renumberSlots.hiddenSuffix' | t) : '' }}</option>
       </select>
     </label>
     <label class="field">
-      <span class="field-label">Sumber</span>
+      <span class="field-label">{{ 'hisfix.renumberSlots.resourceLabel' | t }}</span>
       <select class="input" [(ngModel)]="resourceCode" (ngModelChange)="onSelectionChange()" [disabled]="!scheduleCode || isSearching() || isSaving()">
-        <option value="">-- Pilih sumber --</option>
-        <option *ngFor="let option of resources()" [value]="option.code">{{ option.name || option.code }} ({{ option.code }}){{ option.hidden ? ' - tersembunyi' : '' }}</option>
+        <option value="">{{ 'hisfix.renumberSlots.selectResource' | t }}</option>
+        <option *ngFor="let option of resources()" [value]="option.code">{{ option.name || option.code }} ({{ option.code }}){{ option.hidden ? ' - ' + ('hisfix.renumberSlots.hiddenSuffix' | t) : '' }}</option>
       </select>
     </label>
     <label class="field">
-      <span class="field-label">Tarikh</span>
+      <span class="field-label">{{ 'common.date' | t }}</span>
       <input class="input" type="date" [(ngModel)]="date" (ngModelChange)="onSelectionChange()">
     </label>
     <button class="btn btn-primary" type="button" (click)="search()" [disabled]="isSearching() || isSaving()">
       <span class="material-symbols-outlined" [class.spin]="isSearching()">{{ isSearching() ? 'progress_activity' : 'search' }}</span>
-      {{ isSearching() ? 'Mencari...' : 'Cari Rekod' }}
+      {{ (isSearching() ? 'common.searching' : 'hisfix.shell.searchRecords') | t }}
     </button>
   </div>
 
   <section shellResults class="card" *ngIf="hasSearched()">
     <div class="card-header">
-      <h2 class="card-title"><span class="step-badge">2</span> Slot Temujanji</h2>
-      <span class="badge badge-neutral" *ngIf="rows().length > 0">{{ rows().length }} rekod, {{ changes().length }} akan diubah</span>
+      <h2 class="card-title"><span class="step-badge">2</span> {{ 'hisfix.renumberSlots.resultsTitle' | t }}</h2>
+      <span class="badge badge-neutral" *ngIf="rows().length > 0">{{ 'hisfix.renumberSlots.recordsBadge' | t: { n: rows().length, changed: changes().length } }}</span>
     </div>
 
     <div class="empty-state" *ngIf="!isSearching() && rows().length === 0 && !errorMessage()">
       <span class="material-symbols-outlined">search_off</span>
-      <span>Tiada temujanji dijumpai untuk pilihan ini.</span>
+      <span>{{ 'hisfix.renumberSlots.empty' | t }}</span>
     </div>
 
     <div class="empty-state" *ngIf="rows().length > 0 && changes().length === 0">
       <span class="material-symbols-outlined">check_circle</span>
-      <span>Nombor slot sudah berturutan; tiada perubahan diperlukan.</span>
+      <span>{{ 'hisfix.renumberSlots.alreadySequential' | t }}</span>
     </div>
 
     <div class="table-wrap" *ngIf="rows().length > 0">
@@ -60,11 +60,11 @@
         <thead>
           <tr>
             <th>ID</th>
-            <th>Indeks</th>
-            <th>MRN</th>
-            <th>Nama</th>
-            <th>Status</th>
-            <th>Pratonton</th>
+            <th>{{ 'hisfix.renumberSlots.colIndex' | t }}</th>
+            <th>{{ 'common.mrn' | t }}</th>
+            <th>{{ 'hisfix.renumberSlots.colName' | t }}</th>
+            <th>{{ 'common.status' | t }}</th>
+            <th>{{ 'hisfix.renumberSlots.colPreview' | t }}</th>
           </tr>
         </thead>
         <tbody>
@@ -74,7 +74,7 @@
             <td class="mono">{{ row.patientMrn || '-' }}</td>
             <td>{{ row.personName || '-' }}</td>
             <td>
-              <span class="badge badge-neutral" *ngIf="row.cancelled">Dibatalkan</span>
+              <span class="badge badge-neutral" *ngIf="row.cancelled">{{ 'hisfix.renumberSlots.cancelled' | t }}</span>
             </td>
             <td class="mono strong">
               <ng-container *ngIf="changeFor(row) as change">{{ change.fromIndex ?? '-' }} &rarr; {{ change.toIndex }}</ng-container>
@@ -88,8 +88,8 @@
   <div shellForm>
     <dl class="summary-strip">
       <div>
-        <dt class="label-caps">Perubahan</dt>
-        <dd class="mono">{{ changes().length }} slot aktif akan dinomborkan semula</dd>
+        <dt class="label-caps">{{ 'hisfix.renumberSlots.changesLabel' | t }}</dt>
+        <dd class="mono">{{ 'hisfix.renumberSlots.changesSummary' | t: { n: changes().length } }}</dd>
       </div>
     </dl>
   </div>

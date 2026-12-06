@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { API_BASE_URL } from '../../core/api.config';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 interface DischargeEncounterRow {
   encounterId: string;
@@ -47,7 +49,7 @@ interface DischargeDateAuditEntry {
 @Component({
   selector: 'app-discharge-date',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './discharge-date.component.html',
   styleUrl: './discharge-date.component.css'
 })
@@ -72,14 +74,14 @@ export class DischargeDateComponent {
   ticketNo = '';
   reason = '';
 
-  constructor(private readonly http: HttpClient, route: ActivatedRoute) {
+  constructor(private readonly http: HttpClient, private readonly i18n: I18nService, route: ActivatedRoute) {
     this.deathMode = route.snapshot.data['mode'] === 'DEATH';
   }
 
   search(): void {
     const mrn = this.mrn.trim();
     if (!mrn) {
-      this.errorMessage.set('Sila masukkan MRN pesakit.');
+      this.errorMessage.set(this.i18n.t('discharge.mrnRequired'));
       return;
     }
 
@@ -100,7 +102,7 @@ export class DischargeDateComponent {
         this.rows.set([]);
         this.hasSearched.set(true);
         this.isSearching.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Unable to search patient encounters.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('discharge.searchFailed'));
       }
     });
   }
@@ -130,19 +132,19 @@ export class DischargeDateComponent {
       return;
     }
     if (!this.ticketNo.trim()) {
-      this.errorMessage.set('Sila masukkan No. Tiket.');
+      this.errorMessage.set(this.i18n.t('discharge.ticketRequired'));
       return;
     }
     if (!this.dischargeDate || !this.preDischargeDate || !this.preDischargeTime) {
-      this.errorMessage.set('Sila lengkapkan Discharge Date & Time, Pre Discharge Date dan Pre Discharge Time.');
+      this.errorMessage.set(this.i18n.t('discharge.datesRequired'));
       return;
     }
     if (this.deathMode && !this.deathDate) {
-      this.errorMessage.set('Sila lengkapkan Death Date & Time.');
+      this.errorMessage.set(this.i18n.t('discharge.deathDateRequired'));
       return;
     }
-    const label = this.deathMode ? 'tarikh kematian' : 'tarikh discaj';
-    if (!window.confirm(`Kemaskini ${label} untuk ${row.patientMrn} (encounter ${row.encounterId}), No. Tiket ${this.ticketNo.trim()}?`)) {
+    const confirmKey = this.deathMode ? 'discharge.confirmDeath' : 'discharge.confirmDischarge';
+    if (!window.confirm(this.i18n.t(confirmKey, { mrn: row.patientMrn, encounterId: row.encounterId, ticketNo: this.ticketNo.trim() }))) {
       return;
     }
 
@@ -167,12 +169,12 @@ export class DischargeDateComponent {
         this.ticketNo = '';
         this.reason = '';
         this.isSaving.set(false);
-        this.successMessage.set(this.deathMode ? 'Tarikh kematian berjaya dikemaskini.' : 'Tarikh discaj berjaya dikemaskini.');
+        this.successMessage.set(this.i18n.t(this.deathMode ? 'discharge.savedDeath' : 'discharge.savedDischarge'));
         this.loadAudit(merged.encounterId);
       },
       error: (error) => {
         this.isSaving.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Unable to update discharge date.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('discharge.saveFailed'));
       }
     });
   }

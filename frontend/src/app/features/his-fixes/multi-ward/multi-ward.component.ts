@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HisFixApiService, HisFixAuditEntry } from '../his-fix-api.service';
 import { HisFixShellComponent } from '../shared/his-fix-shell.component';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 interface WardAdmissionRow {
   admissionId: number;
@@ -61,7 +63,7 @@ const SLUG = 'multi-ward';
 @Component({
   selector: 'app-multi-ward',
   standalone: true,
-  imports: [CommonModule, FormsModule, HisFixShellComponent],
+  imports: [CommonModule, FormsModule, HisFixShellComponent, TranslatePipe],
   templateUrl: './multi-ward.component.html'
 })
 export class MultiWardComponent {
@@ -101,12 +103,12 @@ export class MultiWardComponent {
   reason = '';
   private searchedMrn = '';
 
-  constructor(private readonly api: HisFixApiService) {}
+  constructor(private readonly api: HisFixApiService, private readonly i18n: I18nService) {}
 
   search(encounterId?: number): void {
     const mrn = encounterId !== undefined ? this.searchedMrn : this.mrn.trim();
     if (!mrn) {
-      this.errorMessage.set('Sila masukkan MRN pesakit.');
+      this.errorMessage.set(this.i18n.t('hisfix.shell.enterMrn'));
       return;
     }
     const params: Record<string, string> = { mrn };
@@ -133,7 +135,7 @@ export class MultiWardComponent {
         }
         this.hasSearched.set(true);
         this.isSearching.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Carian gagal.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.shell.searchFailed'));
       }
     });
   }
@@ -211,7 +213,7 @@ export class MultiWardComponent {
     const lines = this.changes().map((change) =>
       `- ${change.label}: ` + Object.keys(change.values)
         .map((key) => `${key} ${change.expected[key]} -> ${change.values[key]}`).join(', '));
-    return `Ubah ${lines.length} baris pada encounter ${result.encounterId} (MRN ${result.patientMrn}):\n${lines.join('\n')}`;
+    return `${this.i18n.t('hisfix.multiWard.confirm', { n: lines.length, id: result.encounterId, mrn: result.patientMrn })}\n${lines.join('\n')}`;
   }
 
   apply(): void {
@@ -236,18 +238,18 @@ export class MultiWardComponent {
         this.ticketNo = '';
         this.reason = '';
         if (response.dryRun) {
-          this.successMessage.set(`DRY RUN: ${changes.length} baris disemak (tidak disimpan).`);
+          this.successMessage.set(this.i18n.t('hisfix.multiWard.dryRunDone', { n: changes.length }));
         } else {
           const index = this.activeIndex();
           this.results.set(this.results().map((item, i) => (i === index ? response.data : item)));
           this.edits.set({});
-          this.successMessage.set(`${changes.length} baris berjaya dikemas kini.`);
+          this.successMessage.set(this.i18n.t('hisfix.multiWard.success', { n: changes.length }));
           this.loadAudit();
         }
       },
       error: (error) => {
         this.isSaving.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Pembetulan gagal.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.shell.fixFailed'));
       }
     });
   }

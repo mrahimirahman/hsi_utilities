@@ -1,7 +1,7 @@
 <app-his-fix-shell
-  title="Encounter Active Flag"
+  [title]="'hisfix.encounterActive.title' | t"
   icon="toggle_on"
-  description="Tidak boleh arrive pesakit di wad — mesej 'Please Discharge Patient in ED First'. Cari MRN, pilih encounter (20 terkini) dan pilih sendiri nilai encounter_active (0 atau 1); admin menentukan encounter dan nilai yang betul."
+  [description]="'hisfix.encounterActive.description' | t"
   [busy]="isSaving()"
   [errorMessage]="errorMessage()"
   [successMessage]="successMessage()"
@@ -15,24 +15,24 @@
 
   <div shellSearch class="search-row">
     <label class="field search-field">
-      <span class="field-label">MRN Pesakit</span>
-      <input class="input" type="text" [(ngModel)]="mrn" (keyup.enter)="search()" placeholder="cth. 321155">
+      <span class="field-label">{{ 'hisfix.shell.patientMrn' | t }}</span>
+      <input class="input" type="text" [(ngModel)]="mrn" (keyup.enter)="search()" [placeholder]="'hisfix.shell.mrnPlaceholder' | t">
     </label>
     <button class="btn btn-primary" type="button" (click)="search()" [disabled]="isSearching() || isSaving()">
       <span class="material-symbols-outlined" [class.spin]="isSearching()">{{ isSearching() ? 'progress_activity' : 'search' }}</span>
-      {{ isSearching() ? 'Mencari...' : 'Cari Rekod' }}
+      {{ (isSearching() ? 'common.searching' : 'hisfix.shell.searchRecords') | t }}
     </button>
   </div>
 
   <section shellResults class="card" *ngIf="hasSearched()">
     <div class="card-header">
-      <h2 class="card-title"><span class="step-badge">2</span> Encounter</h2>
-      <span class="badge badge-neutral" *ngIf="rows().length > 0">{{ rows().length }} rekod dijumpai</span>
+      <h2 class="card-title"><span class="step-badge">2</span> {{ 'hisfix.encounterActive.resultsTitle' | t }}</h2>
+      <span class="badge badge-neutral" *ngIf="rows().length > 0">{{ 'hisfix.shell.recordsFound' | t: { n: rows().length } }}</span>
     </div>
 
     <div class="empty-state" *ngIf="!isSearching() && rows().length === 0 && !errorMessage()">
       <span class="material-symbols-outlined">search_off</span>
-      <span>Tiada encounter dijumpai untuk MRN ini.</span>
+      <span>{{ 'hisfix.encounterActive.empty' | t }}</span>
     </div>
 
     <div class="table-wrap" *ngIf="rows().length > 0">
@@ -40,18 +40,18 @@
         <thead>
           <tr>
             <th></th>
-            <th>Encounter</th>
-            <th>Domain</th>
-            <th>Tarikh Encounter</th>
-            <th>Active</th>
-            <th>Tarikh Discharge</th>
-            <th>Lokasi</th>
+            <th>{{ 'hisfix.encounterActive.colEncounter' | t }}</th>
+            <th>{{ 'hisfix.encounterActive.colDomain' | t }}</th>
+            <th>{{ 'hisfix.encounterActive.colEncounterDate' | t }}</th>
+            <th>{{ 'hisfix.encounterActive.colActive' | t }}</th>
+            <th>{{ 'hisfix.encounterActive.colDischargeDate' | t }}</th>
+            <th>{{ 'hisfix.encounterActive.colLocation' | t }}</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let row of rows()" [class.is-selected]="selectedId() === row.encounterId">
             <td>
-              <input type="radio" name="encounter" [checked]="selectedId() === row.encounterId" (change)="select(row)" [disabled]="isSaving()" [attr.aria-label]="'Pilih encounter ' + row.encounterId">
+              <input type="radio" name="encounter" [checked]="selectedId() === row.encounterId" (change)="select(row)" [disabled]="isSaving()" [attr.aria-label]="'hisfix.encounterActive.selectAria' | t: { id: row.encounterId }">
             </td>
             <td class="mono">{{ row.encounterId }}</td>
             <td class="mono">{{ row.domainCode || '-' }}</td>
@@ -68,19 +68,19 @@
   <div shellForm *ngIf="selected() as row">
     <dl class="summary-strip">
       <div>
-        <dt class="label-caps">Encounter / Nilai Semasa</dt>
+        <dt class="label-caps">{{ 'hisfix.encounterActive.currentValue' | t }}</dt>
         <dd class="mono">{{ row.encounterId }}: encounter_active {{ row.encounterActive }}</dd>
       </div>
     </dl>
     <fieldset class="field">
-      <legend class="field-label">Nilai encounter_active baharu (pilih satu)</legend>
+      <legend class="field-label">{{ 'hisfix.encounterActive.newValueLegend' | t }}</legend>
       <label>
         <input type="radio" name="newActive" [checked]="newActive() === 0" (change)="setNewActive(0)" [disabled]="isSaving()">
-        0 (tidak aktif)
+        {{ 'hisfix.encounterActive.option0' | t }}
       </label>
       <label>
         <input type="radio" name="newActive" [checked]="newActive() === 1" (change)="setNewActive(1)" [disabled]="isSaving()">
-        1 (aktif)
+        {{ 'hisfix.encounterActive.option1' | t }}
       </label>
     </fieldset>
   </div>

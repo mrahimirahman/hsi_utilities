@@ -1,7 +1,7 @@
 <app-his-fix-shell
-  title="Complete Transfer (Out Waiting)"
+  [title]="'hisfix.completeTransfer.title' | t"
   icon="move_down"
-  description="Pesakit sudah dipindahkan tetapi masih tersangkut dalam senarai Out Waiting kerana transfer_confirmed = 0. Cari MRN, pilih pemindahan, kemudian tetapkan transfer_confirmed = 1."
+  [description]="'hisfix.completeTransfer.description' | t"
   [busy]="isSaving()"
   [errorMessage]="errorMessage()"
   [successMessage]="successMessage()"
@@ -15,24 +15,24 @@
 
   <div shellSearch class="search-row">
     <label class="field search-field">
-      <span class="field-label">MRN Pesakit</span>
-      <input class="input" type="text" [(ngModel)]="mrn" (keyup.enter)="search()" placeholder="cth. 321155">
+      <span class="field-label">{{ 'hisfix.shell.patientMrn' | t }}</span>
+      <input class="input" type="text" [(ngModel)]="mrn" (keyup.enter)="search()" [placeholder]="'hisfix.shell.mrnPlaceholder' | t">
     </label>
     <button class="btn btn-primary" type="button" (click)="search()" [disabled]="isSearching() || isSaving()">
       <span class="material-symbols-outlined" [class.spin]="isSearching()">{{ isSearching() ? 'progress_activity' : 'search' }}</span>
-      {{ isSearching() ? 'Mencari...' : 'Cari Rekod' }}
+      {{ (isSearching() ? 'common.searching' : 'hisfix.shell.searchRecords') | t }}
     </button>
   </div>
 
   <section shellResults class="card" *ngIf="hasSearched()">
     <div class="card-header">
-      <h2 class="card-title"><span class="step-badge">2</span> Pemindahan Belum Disahkan</h2>
-      <span class="badge badge-neutral" *ngIf="rows().length > 0">{{ rows().length }} rekod dijumpai</span>
+      <h2 class="card-title"><span class="step-badge">2</span> {{ 'hisfix.completeTransfer.step2' | t }}</h2>
+      <span class="badge badge-neutral" *ngIf="rows().length > 0">{{ 'hisfix.shell.recordsFound' | t: { n: rows().length } }}</span>
     </div>
 
     <div class="empty-state" *ngIf="!isSearching() && rows().length === 0 && !errorMessage()">
       <span class="material-symbols-outlined">search_off</span>
-      <span>Tiada pemindahan tergantung dijumpai untuk MRN ini.</span>
+      <span>{{ 'hisfix.completeTransfer.empty' | t }}</span>
     </div>
 
     <div class="table-wrap" *ngIf="rows().length > 0">
@@ -40,15 +40,15 @@
         <thead>
           <tr>
             <th>MRN</th>
-            <th>Nama</th>
+            <th>{{ 'hisfix.shell.name' | t }}</th>
             <th>Encounter</th>
             <th>Transfer ID</th>
-            <th>Dari Wad</th>
-            <th>Ke Wad</th>
-            <th>Masa Pindah</th>
+            <th>{{ 'hisfix.completeTransfer.fromWard' | t }}</th>
+            <th>{{ 'hisfix.completeTransfer.toWard' | t }}</th>
+            <th>{{ 'hisfix.completeTransfer.transferTime' | t }}</th>
             <th>Confirmed</th>
-            <th>Admission Destinasi (active / confirmed)</th>
-            <th><span class="sr-only">Tindakan</span></th>
+            <th>{{ 'hisfix.completeTransfer.destAdmission' | t }}</th>
+            <th><span class="sr-only">{{ 'common.actions' | t }}</span></th>
           </tr>
         </thead>
         <tbody>
@@ -67,7 +67,7 @@
                       [class.btn-primary]="selected()?.transferId === row.transferId"
                       [class.btn-secondary]="selected()?.transferId !== row.transferId"
                       type="button" (click)="select(row)" [disabled]="isSaving()">
-                {{ selected()?.transferId === row.transferId ? 'Dipilih' : 'Pilih' }}
+                {{ (selected()?.transferId === row.transferId ? 'hisfix.shell.selected' : 'hisfix.shell.select') | t }}
               </button>
             </td>
           </tr>
@@ -78,7 +78,7 @@
 
   <dl shellForm class="summary-strip" *ngIf="selected() as row">
     <div>
-      <dt class="label-caps">Perubahan</dt>
+      <dt class="label-caps">{{ 'hisfix.shell.change' | t }}</dt>
       <dd class="mono">enc_transfers.transfer_id={{ row.transferId }}: transfer_confirmed {{ row.transferConfirmed }} &rarr; 1</dd>
     </div>
   </dl>

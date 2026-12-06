@@ -1,19 +1,19 @@
 <section class="page discharge-page">
   <header class="page-header">
     <div class="page-header__text">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <nav class="breadcrumb" [attr.aria-label]="'discharge.breadcrumb' | t">
         <span>HSI</span>
         <span class="material-symbols-outlined icon-sm">chevron_right</span>
-        <span class="current">{{ deathMode ? 'Update Death Date' : 'Update Discharge Time' }}</span>
+        <span class="current">{{ (deathMode ? 'discharge.titleDeath' : 'discharge.titleDischarge') | t }}</span>
       </nav>
       <div class="title-row">
         <span class="icon-tile" aria-hidden="true">
           <span class="material-symbols-outlined">{{ deathMode ? 'event_busy' : 'schedule' }}</span>
         </span>
-        <h1 class="page-title">{{ deathMode ? 'Update Death Date' : 'Update Discharge Time' }}</h1>
+        <h1 class="page-title">{{ (deathMode ? 'discharge.titleDeath' : 'discharge.titleDischarge') | t }}</h1>
       </div>
-      <p class="page-subtitle" *ngIf="!deathMode">Pembetulan tarikh discaj pesakit (Borang Aduan HIS&#64;KKM). Cari pesakit melalui MRN, pilih encounter, kemudian kemaskini tarikh discaj. Setiap perubahan direkod dalam audit trail.</p>
-      <p class="page-subtitle" *ngIf="deathMode">Pembetulan tarikh &amp; masa kematian pesakit (rekod dengan death_date). Cari pesakit melalui MRN, pilih encounter, kemudian kemaskini tarikh kematian dan tarikh discaj. Setiap perubahan direkod dalam audit trail.</p>
+      <p class="page-subtitle" *ngIf="!deathMode">{{ 'discharge.subtitleDischarge' | t }}</p>
+      <p class="page-subtitle" *ngIf="deathMode">{{ 'discharge.subtitleDeath' | t }}</p>
     </div>
   </header>
 
@@ -32,21 +32,21 @@
   <!-- Step 1: search -->
   <section class="card">
     <div class="card-header">
-      <h2 class="card-title"><span class="step-badge">1</span> Cari Rekod Pesakit</h2>
-      <span class="card-subtitle">Cari pesakit melalui MRN.</span>
+      <h2 class="card-title"><span class="step-badge">1</span> {{ 'discharge.step1Title' | t }}</h2>
+      <span class="card-subtitle">{{ 'discharge.step1Subtitle' | t }}</span>
     </div>
     <div class="card-body step-body">
       <div class="search-row">
         <label class="field search-field">
-          <span class="field-label">MRN Pesakit</span>
+          <span class="field-label">{{ 'discharge.mrnLabel' | t }}</span>
           <div class="mrn-input">
             <span class="mrn-prefix">HSI</span>
-            <input class="input" type="text" [(ngModel)]="mrn" (keyup.enter)="search()" placeholder="cth. 321155">
+            <input class="input" type="text" [(ngModel)]="mrn" (keyup.enter)="search()" [placeholder]="'discharge.mrnPlaceholder' | t">
           </div>
         </label>
         <button class="btn btn-primary" type="button" (click)="search()" [disabled]="isSearching() || isSaving()">
           <span class="material-symbols-outlined" [class.spin]="isSearching()">{{ isSearching() ? 'progress_activity' : 'search' }}</span>
-          {{ isSearching() ? 'Mencari...' : 'Cari Rekod' }}
+          {{ (isSearching() ? 'common.searching' : 'discharge.searchRecord') | t }}
         </button>
       </div>
 
@@ -60,33 +60,33 @@
   <section class="card" *ngIf="hasSearched()">
     <div class="card-header">
       <div class="card-heading">
-        <h2 class="card-title"><span class="step-badge">2</span> {{ deathMode ? 'Rekod Admission (IN) - Ada Tarikh Kematian' : 'Rekod Admission (IN)' }}</h2>
-        <span class="card-subtitle">Pilih rekod yang hendak dibetulkan.</span>
+        <h2 class="card-title"><span class="step-badge">2</span> {{ (deathMode ? 'discharge.step2TitleDeath' : 'discharge.step2Title') | t }}</h2>
+        <span class="card-subtitle">{{ 'discharge.step2Subtitle' | t }}</span>
       </div>
-      <span class="badge badge-neutral" *ngIf="rows().length > 0">{{ rows().length }} rekod dijumpai</span>
+      <span class="badge badge-neutral" *ngIf="rows().length > 0">{{ 'discharge.recordsFound' | t: { n: rows().length } }}</span>
     </div>
 
     <div class="empty-state" *ngIf="!isSearching() && rows().length === 0 && !errorMessage()">
       <span class="material-symbols-outlined">search_off</span>
-      <span>{{ deathMode ? 'Tiada rekod dengan tarikh kematian dijumpai untuk MRN ini.' : 'Tiada rekod admission dijumpai untuk MRN ini.' }}</span>
+      <span>{{ (deathMode ? 'discharge.emptyDeath' : 'discharge.emptyDischarge') | t }}</span>
     </div>
 
     <div class="table-wrap" *ngIf="rows().length > 0">
       <table class="data-table encounter-table">
         <thead>
           <tr>
-            <th>MRN</th>
-            <th>Nama</th>
-            <th>IC Baru</th>
-            <th>Encounter ID</th>
-            <th>Tarikh Encounter</th>
-            <th>Wad Discaj</th>
-            <th *ngIf="deathMode">Death Date</th>
-            <th>Discharge (encounters)</th>
-            <th>Discharge (enc_discharges)</th>
-            <th>Pre Discharge Date</th>
-            <th>Pre Discharge Time</th>
-            <th class="center"><span class="sr-only">Tindakan</span></th>
+            <th>{{ 'common.mrn' | t }}</th>
+            <th>{{ 'discharge.colName' | t }}</th>
+            <th>{{ 'discharge.colNewIc' | t }}</th>
+            <th>{{ 'discharge.colEncounterId' | t }}</th>
+            <th>{{ 'discharge.colEncounterDate' | t }}</th>
+            <th>{{ 'discharge.dischargeWard' | t }}</th>
+            <th *ngIf="deathMode">{{ 'discharge.deathDate' | t }}</th>
+            <th>{{ 'discharge.colDischargeEncounters' | t }}</th>
+            <th>{{ 'discharge.colDischargeEncDischarges' | t }}</th>
+            <th>{{ 'discharge.preDischargeDate' | t }}</th>
+            <th>{{ 'discharge.preDischargeTime' | t }}</th>
+            <th class="center"><span class="sr-only">{{ 'common.actions' | t }}</span></th>
           </tr>
         </thead>
         <tbody>
@@ -108,7 +108,7 @@
                       [class.btn-secondary]="selected()?.encounterId !== row.encounterId"
                       type="button" (click)="select(row)" [disabled]="isSaving()">
                 <span class="material-symbols-outlined icon-sm">{{ selected()?.encounterId === row.encounterId ? 'check' : 'radio_button_unchecked' }}</span>
-                {{ selected()?.encounterId === row.encounterId ? 'Dipilih' : 'Pilih' }}
+                {{ (selected()?.encounterId === row.encounterId ? 'discharge.selected' : 'discharge.select') | t }}
               </button>
             </td>
           </tr>
@@ -120,29 +120,29 @@
   <!-- Step 3: edit form -->
   <section class="card" *ngIf="selected() as row">
     <div class="card-header">
-      <h2 class="card-title"><span class="step-badge">3</span> {{ deathMode ? 'Kemaskini Tarikh Kematian' : 'Kemaskini Tarikh Discaj' }}</h2>
+      <h2 class="card-title"><span class="step-badge">3</span> {{ (deathMode ? 'discharge.titleDeath' : 'discharge.step3TitleDischarge') | t }}</h2>
       <span class="badge badge-info">
         <span class="material-symbols-outlined icon-sm">link</span>
-        Encounter {{ row.encounterId }}
+        {{ 'discharge.encounterBadge' | t: { id: row.encounterId } }}
       </span>
     </div>
 
     <div class="card-body step-body">
       <dl class="summary-strip">
         <div>
-          <dt class="label-caps">Pesakit</dt>
+          <dt class="label-caps">{{ 'common.patient' | t }}</dt>
           <dd>{{ row.personName }}</dd>
         </div>
         <div>
-          <dt class="label-caps">MRN</dt>
+          <dt class="label-caps">{{ 'common.mrn' | t }}</dt>
           <dd class="mono">{{ row.patientMrn }}</dd>
         </div>
         <div>
-          <dt class="label-caps">Wad Discaj</dt>
+          <dt class="label-caps">{{ 'discharge.dischargeWard' | t }}</dt>
           <dd>{{ row.dischargeWardName || row.dischargeWard }}</dd>
         </div>
         <div>
-          <dt class="label-caps">Admission</dt>
+          <dt class="label-caps">{{ 'discharge.admission' | t }}</dt>
           <dd class="tnum">{{ fmt(row.encounterDate) }}</dd>
         </div>
       </dl>
@@ -150,54 +150,54 @@
       <div class="death-block" *ngIf="deathMode">
         <label class="field">
           <span class="field-label">
-            <span class="with-icon"><span class="material-symbols-outlined icon-sm">event_busy</span> Death Date &amp; Time <span class="required">*</span></span>
+            <span class="with-icon"><span class="material-symbols-outlined icon-sm">event_busy</span> {{ 'discharge.deathDateTime' | t }} <span class="required">*</span></span>
           </span>
           <input class="input" type="datetime-local" [(ngModel)]="deathDate">
           <span class="field-hint current-value">
             <span class="material-symbols-outlined icon-sm">history</span>
-            Semasa: enc_discharges.death_date <span class="current-chip tnum">{{ fmt(row.deathDate) }}</span>
+            {{ 'discharge.current' | t }} enc_discharges.death_date <span class="current-chip tnum">{{ fmt(row.deathDate) }}</span>
           </span>
         </label>
       </div>
 
       <div class="form-grid">
         <label class="field">
-          <span class="field-label">Discharge Date &amp; Time <span class="required">*</span></span>
+          <span class="field-label">{{ 'discharge.dischargeDateTime' | t }} <span class="required">*</span></span>
           <input class="input" type="datetime-local" [(ngModel)]="dischargeDate">
           <span class="field-hint current-value">
             <span class="material-symbols-outlined icon-sm">history</span>
-            <span>Semasa: encounters <span class="current-chip tnum">{{ fmt(row.encounterDischargeDate) }}</span> / enc_discharges <span class="current-chip tnum">{{ fmt(row.encDischargeDate) }}</span></span>
+            <span>{{ 'discharge.current' | t }} encounters <span class="current-chip tnum">{{ fmt(row.encounterDischargeDate) }}</span> / enc_discharges <span class="current-chip tnum">{{ fmt(row.encDischargeDate) }}</span></span>
           </span>
         </label>
 
         <label class="field">
-          <span class="field-label">Pre Discharge Date <span class="required">*</span></span>
+          <span class="field-label">{{ 'discharge.preDischargeDate' | t }} <span class="required">*</span></span>
           <input class="input" type="date" [(ngModel)]="preDischargeDate">
           <span class="field-hint current-value">
             <span class="material-symbols-outlined icon-sm">history</span>
-            Semasa: <span class="current-chip tnum">{{ fmt(row.preDischargeDate) }}</span>
+            {{ 'discharge.current' | t }} <span class="current-chip tnum">{{ fmt(row.preDischargeDate) }}</span>
           </span>
         </label>
 
         <label class="field">
-          <span class="field-label">Pre Discharge Time <span class="required">*</span></span>
+          <span class="field-label">{{ 'discharge.preDischargeTime' | t }} <span class="required">*</span></span>
           <input class="input" type="time" [(ngModel)]="preDischargeTime">
           <span class="field-hint current-value">
             <span class="material-symbols-outlined icon-sm">history</span>
-            Semasa: <span class="current-chip tnum">{{ fmt(row.preDischargeTime) }}</span>
+            {{ 'discharge.current' | t }} <span class="current-chip tnum">{{ fmt(row.preDischargeTime) }}</span>
           </span>
         </label>
       </div>
 
       <label class="field ticket-field">
-        <span class="field-label">No. Tiket <span class="required">*</span></span>
-        <input class="input mono" type="text" maxlength="50" required [(ngModel)]="ticketNo" placeholder="cth. no. Borang Aduan / tiket helpdesk">
-        <span class="field-hint">Wajib diisi bagi setiap kemaskini.</span>
+        <span class="field-label">{{ 'common.ticketNo' | t }} <span class="required">*</span></span>
+        <input class="input mono" type="text" maxlength="50" required [(ngModel)]="ticketNo" [placeholder]="'discharge.ticketPlaceholder' | t">
+        <span class="field-hint">{{ 'discharge.ticketHint' | t }}</span>
       </label>
 
       <label class="field">
-        <span class="field-label">Penerangan / Sebab <small>Maks. 500 aksara</small></span>
-        <textarea class="textarea" rows="3" maxlength="500" [(ngModel)]="reason" placeholder="cth. Salah tarikh discaj, tarikh betul 20/11/26 (Borang Aduan Wad Dahlia)"></textarea>
+        <span class="field-label">{{ 'discharge.reasonLabel' | t }} <small>{{ 'discharge.reasonMax' | t }}</small></span>
+        <textarea class="textarea" rows="3" maxlength="500" [(ngModel)]="reason" [placeholder]="'discharge.reasonPlaceholder' | t"></textarea>
       </label>
 
       <ng-container *ngTemplateOutlet="messages"></ng-container>
@@ -206,13 +206,13 @@
     <div class="card-footer">
       <span class="with-icon">
         <span class="material-symbols-outlined icon-sm">info</span>
-        Setiap perubahan direkod dalam audit trail.
+        {{ 'discharge.auditNote' | t }}
       </span>
       <div class="footer-actions">
-        <button class="btn btn-secondary" type="button" (click)="cancel()" [disabled]="isSaving()">Batal</button>
+        <button class="btn btn-secondary" type="button" (click)="cancel()" [disabled]="isSaving()">{{ 'common.cancel' | t }}</button>
         <button class="btn btn-primary" type="button" (click)="save()" [disabled]="isSaving()">
           <span class="material-symbols-outlined" [class.spin]="isSaving()">{{ isSaving() ? 'progress_activity' : 'save' }}</span>
-          {{ isSaving() ? 'Menyimpan...' : 'Simpan Perubahan' }}
+          {{ (isSaving() ? 'common.saving' : 'discharge.saveChanges') | t }}
         </button>
       </div>
     </div>
@@ -222,30 +222,30 @@
   <section class="card" *ngIf="selected()">
     <div class="card-header">
       <div class="card-heading">
-        <h2 class="card-title"><span class="step-badge">4</span> Audit Trail</h2>
-        <span class="card-subtitle">Sejarah perubahan untuk encounter ini (sebelum &rarr; selepas).</span>
+        <h2 class="card-title"><span class="step-badge">4</span> {{ 'discharge.auditTitle' | t }}</h2>
+        <span class="card-subtitle">{{ 'discharge.auditSubtitle' | t }}</span>
       </div>
-      <span class="badge badge-neutral" *ngIf="auditEntries().length > 0">{{ auditEntries().length }} rekod</span>
+      <span class="badge badge-neutral" *ngIf="auditEntries().length > 0">{{ 'discharge.auditCount' | t: { n: auditEntries().length } }}</span>
     </div>
 
     <div class="empty-state" *ngIf="auditEntries().length === 0">
       <span class="material-symbols-outlined">history</span>
-      <span>Tiada perubahan direkodkan.</span>
+      <span>{{ 'discharge.auditEmpty' | t }}</span>
     </div>
 
     <div class="table-wrap" *ngIf="auditEntries().length > 0">
       <table class="data-table audit-table">
         <thead>
           <tr>
-            <th>Tarikh Kemaskini</th>
-            <th>Oleh</th>
-            <th>No. Tiket</th>
-            <th *ngIf="deathMode">Death Date</th>
-            <th>Discharge (encounters)</th>
-            <th>Discharge (enc_discharges)</th>
-            <th>Pre Discharge Date</th>
-            <th>Pre Discharge Time</th>
-            <th>Sebab</th>
+            <th>{{ 'discharge.colEditedAt' | t }}</th>
+            <th>{{ 'discharge.colEditedBy' | t }}</th>
+            <th>{{ 'common.ticketNo' | t }}</th>
+            <th *ngIf="deathMode">{{ 'discharge.deathDate' | t }}</th>
+            <th>{{ 'discharge.colDischargeEncounters' | t }}</th>
+            <th>{{ 'discharge.colDischargeEncDischarges' | t }}</th>
+            <th>{{ 'discharge.preDischargeDate' | t }}</th>
+            <th>{{ 'discharge.preDischargeTime' | t }}</th>
+            <th>{{ 'common.reason' | t }}</th>
           </tr>
         </thead>
         <tbody>

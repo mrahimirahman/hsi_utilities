@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { API_BASE_URL } from '../../core/api.config';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 interface LabelCount {
   label: string;
@@ -51,7 +53,7 @@ interface TicketReport {
 @Component({
   selector: 'app-ticket-report',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './ticket-report.component.html',
   styleUrl: './ticket-report.component.css'
 })
@@ -63,30 +65,32 @@ export class TicketReportComponent implements OnInit {
   readonly isLoadingReport = signal(false);
   readonly isDownloading = signal(false);
 
+  // module code -> i18n key
   readonly moduleLabels: Record<string, string> = {
-    DISCHARGE: 'Discharge',
-    DEATH: 'Death',
-    PD103: 'PD103',
-    COMPLETE_TRANSFER: 'Complete Transfer (Out Waiting)',
-    UNLOCK_DOCUMENT: 'Unlock Document',
-    BIRTH_TIME: 'Update Birth Time',
-    DOCUMENT_STATUS: 'Document Status (Mark as Error)',
-    ENCOUNTER_ACTIVE: 'Encounter Active Flag',
-    BED_CLASS: 'Update Bed Class',
-    RENUMBER_SLOTS: 'Susun Semula Slot Temujanji',
-    SCHEDULE_VISIBILITY: 'Show/Hide Schedule',
-    MULTI_WARD: 'Patient in Many Wards'
+    DISCHARGE: 'tickets.module.discharge',
+    DEATH: 'tickets.module.death',
+    PD103: 'tickets.module.pd103',
+    COMPLETE_TRANSFER: 'tickets.module.completeTransfer',
+    UNLOCK_DOCUMENT: 'tickets.module.unlockDocument',
+    BIRTH_TIME: 'tickets.module.birthTime',
+    DOCUMENT_STATUS: 'tickets.module.documentStatus',
+    ENCOUNTER_ACTIVE: 'tickets.module.encounterActive',
+    BED_CLASS: 'tickets.module.bedClass',
+    RENUMBER_SLOTS: 'tickets.module.renumberSlots',
+    SCHEDULE_VISIBILITY: 'tickets.module.scheduleVisibility',
+    MULTI_WARD: 'tickets.module.multiWard'
   };
 
   // unknown / future modules fall back to the raw module code
   moduleLabel(module: string): string {
-    return this.moduleLabels[module] ?? module;
+    const key = this.moduleLabels[module];
+    return key ? this.i18n.t(key) : module;
   }
 
   fromDate = this.firstDayOfMonth();
   toDate = this.today();
 
-  constructor(private readonly http: HttpClient) {}
+  constructor(private readonly http: HttpClient, private readonly i18n: I18nService) {}
 
   ngOnInit(): void {
     this.generateDashboard();
@@ -109,7 +113,7 @@ export class TicketReportComponent implements OnInit {
       },
       error: (error) => {
         this.isLoadingDashboard.set(false);
-        this.errorMessage.set(this.describeError(error, 'Unable to load ticket dashboard.'));
+        this.errorMessage.set(this.describeError(error, this.i18n.t('tickets.dashboardFailed')));
       }
     });
   }
@@ -128,7 +132,7 @@ export class TicketReportComponent implements OnInit {
       error: (error) => {
         this.isLoadingReport.set(false);
         this.report.set(null);
-        this.errorMessage.set(this.describeError(error, 'Unable to load ticket report.'));
+        this.errorMessage.set(this.describeError(error, this.i18n.t('tickets.reportFailed')));
       }
     });
   }
@@ -148,7 +152,7 @@ export class TicketReportComponent implements OnInit {
         const blob = response.body;
         this.isDownloading.set(false);
         if (!blob) {
-          this.errorMessage.set('Empty file received from server.');
+          this.errorMessage.set(this.i18n.t('tickets.emptyFile'));
           return;
         }
         const url = window.URL.createObjectURL(blob);
@@ -160,7 +164,7 @@ export class TicketReportComponent implements OnInit {
       },
       error: () => {
         this.isDownloading.set(false);
-        this.errorMessage.set('Unable to download Excel file.');
+        this.errorMessage.set(this.i18n.t('tickets.downloadFailed'));
       }
     });
   }
@@ -217,11 +221,11 @@ export class TicketReportComponent implements OnInit {
 
   private validateDates(): boolean {
     if (!this.fromDate || !this.toDate) {
-      this.errorMessage.set('Sila pilih From Date dan To Date.');
+      this.errorMessage.set(this.i18n.t('tickets.datesRequired'));
       return false;
     }
     if (this.fromDate > this.toDate) {
-      this.errorMessage.set('From Date tidak boleh selepas To Date.');
+      this.errorMessage.set(this.i18n.t('tickets.dateOrder'));
       return false;
     }
     return true;
@@ -229,7 +233,7 @@ export class TicketReportComponent implements OnInit {
 
   private describeError(error: { status?: number; error?: { message?: string } }, fallback: string): string {
     if (error?.status === 403) {
-      return 'Laporan Tiket hanya untuk pengguna ADMIN.';
+      return this.i18n.t('tickets.adminOnly');
     }
     return error?.error?.message ?? fallback;
   }

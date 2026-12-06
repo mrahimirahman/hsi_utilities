@@ -1,6 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { HisFixApiService, HisFixAuditEntry } from '../his-fix-api.service';
 import { HisFixShellComponent } from '../shared/his-fix-shell.component';
 
@@ -23,7 +25,7 @@ const MARK_AS_ERROR = '107';
 @Component({
   selector: 'app-document-status',
   standalone: true,
-  imports: [CommonModule, FormsModule, HisFixShellComponent],
+  imports: [CommonModule, FormsModule, HisFixShellComponent, TranslatePipe],
   templateUrl: './document-status.component.html'
 })
 export class DocumentStatusComponent {
@@ -42,12 +44,12 @@ export class DocumentStatusComponent {
   reason = '';
   private searchedMrn = '';
 
-  constructor(private readonly api: HisFixApiService) {}
+  constructor(private readonly api: HisFixApiService, private readonly i18n: I18nService) {}
 
   search(): void {
     const mrn = this.mrn.trim();
     if (!mrn) {
-      this.errorMessage.set('Sila masukkan MRN pesakit.');
+      this.errorMessage.set(this.i18n.t('hisfix.shell.enterMrn'));
       return;
     }
     this.isSearching.set(true);
@@ -68,7 +70,7 @@ export class DocumentStatusComponent {
         this.auditEntries.set([]);
         this.hasSearched.set(true);
         this.isSearching.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Carian gagal.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.shell.searchFailed'));
       }
     });
   }
@@ -91,14 +93,21 @@ export class DocumentStatusComponent {
     return row.statusCode === SUBMITTED ? MARK_AS_ERROR : SUBMITTED;
   }
 
+  // Returns a dictionary key; the template translates it.
   actionLabel(row: DocumentStatusRow): string {
-    return row.statusCode === SUBMITTED ? 'Tandakan Mark as Error' : 'Kembalikan ke Submitted';
+    return row.statusCode === SUBMITTED ? 'hisfix.documentStatus.actionMarkError' : 'hisfix.documentStatus.actionRevert';
   }
 
   confirmText(): string {
     const row = this.selected();
     return row
-      ? `${this.actionLabel(row)} untuk dokumen ${row.docDetailId} (MRN ${this.searchedMrn}).\nstatus_code: ${row.statusCode} -> ${this.targetStatus(row)}`
+      ? this.i18n.t('hisfix.documentStatus.confirm', {
+          action: this.i18n.t(this.actionLabel(row)),
+          id: row.docDetailId,
+          mrn: this.searchedMrn,
+          old: row.statusCode,
+          value: this.targetStatus(row)
+        })
       : '';
   }
 
@@ -123,17 +132,17 @@ export class DocumentStatusComponent {
         this.ticketNo = '';
         this.reason = '';
         if (result.dryRun) {
-          this.successMessage.set(`DRY RUN: status_code ${row.statusCode} -> ${this.targetStatus(row)} (tidak disimpan).`);
+          this.successMessage.set(this.i18n.t('hisfix.documentStatus.dryRunResult', { old: row.statusCode, value: this.targetStatus(row) }));
         } else {
           this.rows.set(this.rows().map((item) => (item.docDetailId === result.data.docDetailId ? result.data : item)));
           this.selectedId.set(null);
-          this.successMessage.set('Status dokumen berjaya dikemas kini.');
+          this.successMessage.set(this.i18n.t('hisfix.documentStatus.success'));
           this.loadAudit();
         }
       },
       error: (error) => {
         this.isSaving.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Pembetulan gagal.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.shell.fixFailed'));
       }
     });
   }

@@ -3,6 +3,8 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { API_BASE_URL } from '../../core/api.config';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 interface DamaDiagnosisRow {
   patientMrn: string;
@@ -35,7 +37,7 @@ interface DamaDiagnosisReportResponse {
 @Component({
   selector: 'app-dama-diagnosis-report',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe],
+  imports: [CommonModule, FormsModule, DatePipe, TranslatePipe],
   templateUrl: './dama-diagnosis-report.component.html',
   styleUrl: './dama-diagnosis-report.component.css'
 })
@@ -57,7 +59,10 @@ export class DamaDiagnosisReportComponent implements OnInit {
 
   readonly topWard = computed<CountEntry | null>(() => this.wardBreakdown()[0] ?? null);
 
-  constructor(private readonly http: HttpClient) {}
+  constructor(
+    private readonly http: HttpClient,
+    private readonly i18n: I18nService
+  ) {}
 
   ngOnInit(): void {
     this.generate();
@@ -80,12 +85,12 @@ export class DamaDiagnosisReportComponent implements OnInit {
       next: (response) => {
         this.reportData.set(response);
         this.isLoading.set(false);
-        this.successMessage.set(`Jumpa ${response.totalRecords} rekod untuk tempoh dipilih.`);
+        this.successMessage.set(this.i18n.t('reports.dama.found', { n: response.totalRecords }));
       },
       error: (error) => {
         this.isLoading.set(false);
         this.reportData.set(null);
-        this.errorMessage.set(error?.error?.message ?? 'Unable to load DAMA diagnosis report.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('reports.dama.loadError'));
       }
     });
   }
@@ -110,7 +115,7 @@ export class DamaDiagnosisReportComponent implements OnInit {
       next: (response) => {
         const blob = response.body;
         if (!blob) {
-          this.errorMessage.set('Empty file received from server.');
+          this.errorMessage.set(this.i18n.t('reports.dama.emptyFile'));
           this.isDownloading.set(false);
           return;
         }
@@ -126,11 +131,11 @@ export class DamaDiagnosisReportComponent implements OnInit {
         window.URL.revokeObjectURL(url);
 
         this.isDownloading.set(false);
-        this.successMessage.set(`Fail ${fileName} berjaya dijana.`);
+        this.successMessage.set(this.i18n.t('reports.dama.fileGenerated', { file: fileName }));
       },
       error: () => {
         this.isDownloading.set(false);
-        this.errorMessage.set('Unable to download Excel file.');
+        this.errorMessage.set(this.i18n.t('reports.dama.downloadError'));
       }
     });
   }
@@ -152,7 +157,7 @@ export class DamaDiagnosisReportComponent implements OnInit {
     }
     const counts = new Map<string, number>();
     for (const row of rows) {
-      const key = (pick(row) ?? '').trim() || 'Tidak dinyatakan';
+      const key = (pick(row) ?? '').trim() || this.i18n.t('reports.dama.notSpecified');
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
     return Array.from(counts.entries())
@@ -162,11 +167,11 @@ export class DamaDiagnosisReportComponent implements OnInit {
 
   private validateDates(): boolean {
     if (!this.fromDate || !this.toDate) {
-      this.errorMessage.set('Please select both From Date and To Date.');
+      this.errorMessage.set(this.i18n.t('reports.dama.datesRequired'));
       return false;
     }
     if (this.fromDate > this.toDate) {
-      this.errorMessage.set('From Date cannot be later than To Date.');
+      this.errorMessage.set(this.i18n.t('reports.dama.dateOrder'));
       return false;
     }
     return true;

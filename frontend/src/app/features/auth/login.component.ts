@@ -3,11 +3,14 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { LanguageToggleComponent } from '../../core/i18n/language-toggle.component';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, LanguageToggleComponent, TranslatePipe],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })
@@ -20,7 +23,8 @@ export class LoginComponent {
   constructor(
     private readonly formBuilder: FormBuilder,
     private readonly authService: AuthService,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly i18n: I18nService
   ) {
     this.form = this.formBuilder.nonNullable.group({
       username: ['admin', Validators.required],
@@ -48,7 +52,7 @@ export class LoginComponent {
       },
       error: (error) => {
         this.isSubmitting.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Login failed. Please try again.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('auth.loginFailed'));
       }
     });
   }

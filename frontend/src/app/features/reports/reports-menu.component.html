@@ -3,10 +3,10 @@
     <div class="page-header__text">
       <div class="page-eyebrow">
         <span class="badge badge-brand">HIS&#64;KKM Sultan Ismail</span>
-        <span>Sub-Sistem Pelaporan Klinikal</span>
+        <span>{{ 'reports.menu.eyebrow' | t }}</span>
       </div>
-      <h1 class="page-title">HSI Reports</h1>
-      <p class="page-subtitle">Pilih modul laporan HSI yang hendak dibuka. Modul bertanda <strong>Ready</strong> sudah aktif, manakala yang lain disediakan sebagai placeholder untuk pembangunan seterusnya.</p>
+      <h1 class="page-title">{{ 'reports.menu.title' | t }}</h1>
+      <p class="page-subtitle" [innerHTML]="'reports.menu.subtitle' | t"></p>
     </div>
   </header>
 
@@ -14,19 +14,19 @@
     <div class="stat-card">
       <div class="stat-card__top">
         <div>
-          <span class="label-caps">Koleksi Modul</span>
-          <div class="stat-value">{{ reportItems.length }} Modul</div>
+          <span class="label-caps">{{ 'reports.menu.moduleCollection' | t }}</span>
+          <div class="stat-value">{{ 'reports.menu.moduleCount' | t: { n: reportItems.length } }}</div>
         </div>
         <span class="icon-tile tint"><span class="material-symbols-outlined">dataset</span></span>
       </div>
-      <span class="stat-meta">Laporan HSI dalam portal ini</span>
+      <span class="stat-meta">{{ 'reports.menu.moduleCollectionMeta' | t }}</span>
     </div>
 
     <div class="stat-card">
       <div class="stat-card__top">
         <div>
-          <span class="label-caps">Ketersediaan</span>
-          <div class="stat-value ready-value">{{ readyCount }} Sedia Digunakan</div>
+          <span class="label-caps">{{ 'reports.menu.availability' | t }}</span>
+          <div class="stat-value ready-value">{{ 'reports.menu.readyCount' | t: { n: readyCount } }}</div>
         </div>
         <span class="icon-tile"><span class="material-symbols-outlined">task_alt</span></span>
       </div>
@@ -39,54 +39,54 @@
     <div class="stat-card">
       <div class="stat-card__top">
         <div>
-          <span class="label-caps">Dalam Pembangunan</span>
-          <div class="stat-value">{{ reportItems.length - readyCount }} Placeholder</div>
+          <span class="label-caps">{{ 'reports.menu.inDevelopment' | t }}</span>
+          <div class="stat-value">{{ 'reports.menu.placeholderCount' | t: { n: reportItems.length - readyCount } }}</div>
         </div>
         <span class="icon-tile tint"><span class="material-symbols-outlined">construction</span></span>
       </div>
-      <span class="stat-meta">Menu disediakan, logik report belum dibina</span>
+      <span class="stat-meta">{{ 'reports.menu.inDevelopmentMeta' | t }}</span>
     </div>
   </div>
 
   <div class="card filter-bar">
     <div class="input-group search">
       <span class="material-symbols-outlined">search</span>
-      <input class="input" type="search" placeholder="Cari modul laporan mengikut nama atau kata kunci..."
-             [ngModel]="query()" (ngModelChange)="query.set($event)" aria-label="Cari modul laporan">
+      <input class="input" type="search" [placeholder]="'reports.menu.searchPlaceholder' | t"
+             [ngModel]="query()" (ngModelChange)="query.set($event)" [attr.aria-label]="'reports.menu.searchAria' | t">
     </div>
     <div class="filter-controls">
       <label class="filter-select">
         <span class="material-symbols-outlined">event_repeat</span>
-        <span class="filter-select__label">Kekerapan</span>
+        <span class="filter-select__label">{{ 'reports.menu.frequency' | t }}</span>
         <select [ngModel]="frequencyFilter()" (ngModelChange)="frequencyFilter.set($event)">
-          <option value="ALL">Semua</option>
-          <option *ngFor="let frequency of frequencies" [value]="frequency">{{ frequency }}</option>
+          <option value="ALL">{{ 'common.all' | t }}</option>
+          <option *ngFor="let frequency of frequencies" [value]="frequency">{{ frequency | t }}</option>
         </select>
       </label>
       <label class="filter-select">
         <span class="material-symbols-outlined">toggle_on</span>
-        <span class="filter-select__label">Status</span>
+        <span class="filter-select__label">{{ 'common.status' | t }}</span>
         <select [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
-          <option value="ALL">Semua</option>
-          <option value="Ready">Ready</option>
-          <option value="Pending">Placeholder</option>
+          <option value="ALL">{{ 'common.all' | t }}</option>
+          <option value="Ready">{{ 'reports.status.ready' | t }}</option>
+          <option value="Pending">{{ 'reports.status.placeholder' | t }}</option>
         </select>
       </label>
       <button type="button" class="btn btn-ghost" (click)="resetFilters()" [disabled]="!hasFilters()">
         <span class="material-symbols-outlined">filter_alt_off</span>
-        Set Semula
+        {{ 'common.reset' | t }}
       </button>
     </div>
   </div>
 
   <div class="list-heading">
     <div class="list-heading__title">
-      <h2>Senarai Modul Sistem</h2>
-      <span class="badge badge-neutral">{{ visibleItems().length }} daripada {{ reportItems.length }} modul</span>
+      <h2>{{ 'reports.menu.listTitle' | t }}</h2>
+      <span class="badge badge-neutral">{{ 'reports.menu.shownCount' | t: { shown: visibleItems().length, total: reportItems.length } }}</span>
     </div>
     <div class="legend">
-      <span><span class="dot dot-ready"></span>Ready (Sedia)</span>
-      <span><span class="dot dot-pending"></span>Dalam Pembangunan</span>
+      <span><span class="dot dot-ready"></span>{{ 'reports.status.ready' | t }}</span>
+      <span><span class="dot dot-pending"></span>{{ 'reports.menu.inDevelopment' | t }}</span>
     </div>
   </div>
 
@@ -95,28 +95,28 @@
       <div class="report-card__top">
         <div class="report-card__meta">
           <span class="report-number tnum">{{ item.number }}</span>
-          <span class="badge" [class.badge-info]="item.frequency === 'Harian'" [class.badge-neutral]="item.frequency !== 'Harian'">{{ item.frequency }}</span>
+          <span class="badge" [class.badge-info]="item.frequency === 'reports.freq.daily'" [class.badge-neutral]="item.frequency !== 'reports.freq.daily'">{{ item.frequency | t }}</span>
         </div>
         <span class="badge badge-dot" [class.badge-ready]="item.status === 'Ready'" [class.badge-placeholder]="item.status !== 'Ready'">
-          {{ item.status === 'Ready' ? 'Ready' : 'Placeholder' }}
+          {{ (item.status === 'Ready' ? 'reports.status.ready' : 'reports.status.placeholder') | t }}
         </span>
       </div>
 
-      <h3>{{ item.title }}</h3>
-      <p>{{ item.description }}</p>
+      <h3>{{ item.title | t }}</h3>
+      <p>{{ item.description | t }}</p>
 
       <div class="report-card__footer">
         <span class="category">
           <span class="material-symbols-outlined icon-sm">{{ item.icon }}</span>
-          {{ item.category }}
+          {{ item.category | t }}
         </span>
         <a *ngIf="item.status === 'Ready'" class="btn btn-primary" [routerLink]="item.route">
-          Buka Laporan
+          {{ 'reports.menu.openReport' | t }}
           <span class="material-symbols-outlined">arrow_forward</span>
         </a>
         <a *ngIf="item.status !== 'Ready'" class="btn btn-tonal" [routerLink]="item.route">
           <span class="material-symbols-outlined">schedule</span>
-          Dalam Pembangunan
+          {{ 'reports.menu.inDevelopment' | t }}
         </a>
       </div>
     </article>
@@ -125,9 +125,9 @@
   <ng-template #noResults>
     <div class="card empty-state">
       <span class="material-symbols-outlined">search_off</span>
-      <strong>Tiada modul laporan dijumpai</strong>
-      <span>Sila laraskan semula kata kunci carian atau tetapan tapisan anda.</span>
-      <button type="button" class="btn btn-secondary btn-sm" (click)="resetFilters()">Set Semula</button>
+      <strong>{{ 'reports.menu.noResultsTitle' | t }}</strong>
+      <span>{{ 'reports.menu.noResultsHint' | t }}</span>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="resetFilters()">{{ 'common.reset' | t }}</button>
     </div>
   </ng-template>
 </section>

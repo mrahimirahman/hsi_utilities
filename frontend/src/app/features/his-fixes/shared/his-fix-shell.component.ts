@@ -1,6 +1,8 @@
 import { Component, EventEmitter, Input, Output, ViewEncapsulation, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { HisFixApiService, HisFixAuditEntry } from '../his-fix-api.service';
 
 // Generic frame for every "Pembetulan HIS" page: header, banners, ticket/reason form, confirm step,
@@ -8,7 +10,7 @@ import { HisFixApiService, HisFixAuditEntry } from '../his-fix-api.service';
 @Component({
   selector: 'app-his-fix-shell',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './his-fix-shell.component.html',
   styleUrl: './his-fix-shell.component.css',
   encapsulation: ViewEncapsulation.None
@@ -24,8 +26,9 @@ export class HisFixShellComponent {
   @Input() auditEntries: HisFixAuditEntry[] = [];
   @Input() canApply = false;
   // Text shown in the window.confirm step, listing the change about to be made.
-  @Input() confirmText = 'Teruskan perubahan ini?';
-  @Input() auditSubtitle = 'Sejarah pembetulan untuk pesakit ini';
+  // Screens pass already-translated text; empty falls back to the shell's own default.
+  @Input() confirmText = '';
+  @Input() auditSubtitle = '';
 
   // Server-wide dry-run mode (hisfix.dry-run), fetched once so the badge shows from page load.
   readonly serverDryRun = signal(false);
@@ -40,7 +43,7 @@ export class HisFixShellComponent {
 
   @Output() apply = new EventEmitter<void>();
 
-  constructor(api: HisFixApiService) {
+  constructor(api: HisFixApiService, private readonly i18n: I18nService) {
     api.mode().subscribe({
       next: (mode) => this.serverDryRun.set(mode.dryRun),
       error: () => this.serverDryRun.set(false)
@@ -50,11 +53,12 @@ export class HisFixShellComponent {
   onApply(): void {
     const ticket = this.ticketNo.trim();
     if (!ticket) {
-      this.localError.set('Sila masukkan No. Tiket.');
+      this.localError.set(this.i18n.t('hisfix.shell.enterTicketNo'));
       return;
     }
     this.localError.set('');
-    if (!window.confirm(`${this.confirmText}\n\nNo. Tiket: ${ticket}`)) {
+    const text = this.confirmText || this.i18n.t('hisfix.shell.confirmDefault');
+    if (!window.confirm(`${text}\n\n${this.i18n.t('common.ticketNo')}: ${ticket}`)) {
       return;
     }
     this.apply.emit();

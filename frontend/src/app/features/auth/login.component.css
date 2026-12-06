@@ -346,7 +346,7 @@
     padding: 0 var(--space-md);
   }
 
-  .login-header__logos {
+  .login-header__logos img {
     display: none;
   }
 

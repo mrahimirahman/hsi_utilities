@@ -1,5 +1,5 @@
 <div class="shell" [class.drawer-open]="drawerOpen()">
-  <aside class="sidebar" id="app-sidebar" aria-label="Menu utama">
+  <aside class="sidebar" id="app-sidebar" [attr.aria-label]="'layout.mainMenu' | t">
     <div class="sidebar-top">
       <div class="brand">
         <span class="brand-mark"><span class="material-symbols-outlined">local_hospital</span></span>
@@ -7,24 +7,24 @@
           <strong>HSI Utilities</strong>
           <small>HIS&#64;KKM Utilities Portal</small>
         </div>
-        <button type="button" class="drawer-close" (click)="closeDrawer()" aria-label="Tutup menu">
+        <button type="button" class="drawer-close" (click)="closeDrawer()" [attr.aria-label]="'layout.closeMenu' | t">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
 
       <div class="unit-strip">
         <span class="unit-dot"></span>
-        <span>Unit Teknologi Maklumat, HSI</span>
+        <span>{{ 'layout.unitShort' | t }}</span>
       </div>
 
       <nav class="menu">
         <ng-container *ngFor="let item of visibleMenuItems(); let i = index">
-          <div class="menu-group" *ngIf="groupHeading(visibleMenuItems(), i) as heading">{{ heading }}</div>
+          <div class="menu-group" *ngIf="groupHeading(visibleMenuItems(), i) as heading">{{ heading | t }}</div>
           <a [routerLink]="item.route"
              [class.active]="isActive(item)"
              [attr.aria-current]="isActive(item) ? 'page' : null">
             <span class="material-symbols-outlined">{{ item.icon }}</span>
-            <span class="menu-label">{{ item.label }}</span>
+            <span class="menu-label">{{ item.label | t }}</span>
             <span class="menu-tag" *ngIf="item.requiresAdmin">Admin</span>
             <span class="material-symbols-outlined menu-chevron" *ngIf="!item.requiresAdmin">chevron_right</span>
           </a>
@@ -36,10 +36,10 @@
       <div class="date-card">
         <span class="date-card__label">
           <span class="material-symbols-outlined icon-sm">calendar_today</span>
-          Kalendar Bertugas
+          {{ 'layout.dutyCalendar' | t }}
         </span>
-        <strong class="tnum">{{ currentDateLabel }}</strong>
-        <span>{{ currentHijriLabel }}</span>
+        <strong class="tnum">{{ currentDateLabel() }}</strong>
+        <span>{{ currentHijriLabel() }}</span>
       </div>
 
       <div class="user-row">
@@ -52,7 +52,7 @@
 
       <button type="button" class="logout" (click)="logout()">
         <span class="material-symbols-outlined">logout</span>
-        Log Keluar
+        {{ 'layout.logout' | t }}
       </button>
     </div>
   </aside>
@@ -63,7 +63,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <button type="button" class="menu-toggle" (click)="toggleDrawer()"
-                aria-label="Buka menu" aria-controls="app-sidebar" [attr.aria-expanded]="drawerOpen()">
+                [attr.aria-label]="'layout.openMenu' | t" aria-controls="app-sidebar" [attr.aria-expanded]="drawerOpen()">
           <span class="material-symbols-outlined">menu</span>
         </button>
         <div class="topbar-logos">
@@ -76,13 +76,14 @@
             <span class="hide-sm">HIS&#64;KKM Utiliti</span>
             <ng-container *ngIf="currentSection()">
               <span class="sep hide-sm">/</span>
-              <strong>{{ currentSection() }}</strong>
+              <strong>{{ currentSection() | t }}</strong>
             </ng-container>
           </span>
         </div>
       </div>
 
       <div class="topbar-right">
+        <app-language-toggle></app-language-toggle>
         <span class="role-pill" *ngIf="authService.currentUser()?.role as role">
           <span class="material-symbols-outlined icon-sm">shield_person</span>
           {{ role }}
@@ -103,20 +104,20 @@
       <footer class="app-footer no-print">
         <span>
           <span class="material-symbols-outlined icon-sm">security</span>
-          Unit Teknologi Maklumat, Hospital Sultan Ismail
+          {{ 'layout.footerUnit' | t }}
         </span>
-        <span>Zon Waktu: Asia/Kuala_Lumpur (MYT)</span>
+        <span>{{ 'layout.timezone' | t }}</span>
       </footer>
     </main>
   </div>
 
-  <nav class="bottom-nav" aria-label="Navigasi pantas">
+  <nav class="bottom-nav" [attr.aria-label]="'layout.quickNav' | t">
     <ng-container *ngFor="let item of visibleMenuItems()">
       <a *ngIf="!item.group"
          [routerLink]="item.route"
          [class.active]="isActive(item)">
         <span class="material-symbols-outlined">{{ item.icon }}</span>
-        <span>{{ item.shortLabel }}</span>
+        <span>{{ item.shortLabel | t }}</span>
       </a>
     </ng-container>
   </nav>

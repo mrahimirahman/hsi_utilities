@@ -1,18 +1,17 @@
 <section class="page">
   <header class="page-header">
     <div class="page-header__text">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <nav class="breadcrumb" [attr.aria-label]="'tickets.breadcrumb' | t">
         <span>HSI</span>
         <span class="material-symbols-outlined icon-sm">chevron_right</span>
-        <span class="current">Ticket Report</span>
+        <span class="current">{{ 'tickets.title' | t }}</span>
       </nav>
       <div class="ticket-title-row">
         <span class="icon-tile"><span class="material-symbols-outlined">confirmation_number</span></span>
-        <h1 class="page-title">Laporan Tiket</h1>
+        <h1 class="page-title">{{ 'tickets.title' | t }}</h1>
       </div>
       <p class="page-subtitle">
-        Semua kemaskini yang didaftarkan dengan No. Tiket: Update Discharge Time, Update Death Date, PD103 dan Pembetulan HIS.
-        Jana dashboard untuk ringkasan, atau jana laporan untuk senarai penuh tiket.
+        {{ 'tickets.subtitle' | t }}
       </p>
     </div>
   </header>
@@ -21,12 +20,12 @@
     <div class="card-header">
       <h2 class="card-title">
         <span class="material-symbols-outlined">tune</span>
-        Tempoh Laporan
+        {{ 'tickets.period' | t }}
       </h2>
     </div>
     <div class="card-body ticket-filters">
       <label class="field">
-        <span class="field-label">From Date</span>
+        <span class="field-label">{{ 'tickets.fromDate' | t }}</span>
         <span class="input-group">
           <span class="material-symbols-outlined">calendar_today</span>
           <input id="ticket-from" class="input" type="date" [(ngModel)]="fromDate">
@@ -34,7 +33,7 @@
       </label>
 
       <label class="field">
-        <span class="field-label">To Date</span>
+        <span class="field-label">{{ 'tickets.toDate' | t }}</span>
         <span class="input-group">
           <span class="material-symbols-outlined">event</span>
           <input id="ticket-to" class="input" type="date" [(ngModel)]="toDate">
@@ -44,19 +43,19 @@
       <div class="ticket-actions">
         <button class="btn btn-ghost" type="button" (click)="reset()" [disabled]="busy()">
           <span class="material-symbols-outlined">restart_alt</span>
-          Reset
+          {{ 'common.reset' | t }}
         </button>
         <button class="btn btn-primary" type="button" (click)="generateDashboard()" [disabled]="busy()">
           <span class="material-symbols-outlined" [class.spin]="isLoadingDashboard()">{{ isLoadingDashboard() ? 'progress_activity' : 'dashboard' }}</span>
-          {{ isLoadingDashboard() ? 'Menjana...' : 'Jana Dashboard' }}
+          {{ (isLoadingDashboard() ? 'tickets.generating' : 'tickets.generateDashboard') | t }}
         </button>
         <button class="btn btn-secondary" type="button" (click)="generateReport()" [disabled]="busy()">
           <span class="material-symbols-outlined" [class.spin]="isLoadingReport()">{{ isLoadingReport() ? 'progress_activity' : 'list_alt' }}</span>
-          {{ isLoadingReport() ? 'Menjana...' : 'Jana Laporan' }}
+          {{ (isLoadingReport() ? 'tickets.generating' : 'tickets.generateReport') | t }}
         </button>
         <button class="btn btn-tonal" type="button" (click)="downloadExcel()" [disabled]="busy()">
           <span class="material-symbols-outlined" [class.spin]="isDownloading()">{{ isDownloading() ? 'progress_activity' : 'table_view' }}</span>
-          {{ isDownloading() ? 'Downloading...' : 'Export Excel' }}
+          {{ (isDownloading() ? 'tickets.downloading' : 'common.exportExcel') | t }}
         </button>
       </div>
     </div>
@@ -69,47 +68,47 @@
 
   <div class="empty-state" *ngIf="isLoadingDashboard() && !dashboard()">
     <span class="material-symbols-outlined spin">progress_activity</span>
-    <span>Menjana dashboard...</span>
+    <span>{{ 'tickets.generatingDashboard' | t }}</span>
   </div>
 
   <!-- Dashboard -->
   <ng-container *ngIf="dashboard() as d">
     <p class="ticket-period muted">
-      Dashboard bagi tempoh <strong class="tnum">{{ fmt(d.fromDate) }}</strong> hingga <strong class="tnum">{{ fmt(d.toDate) }}</strong>
+      {{ 'tickets.dashboardPeriod' | t }} <strong class="tnum">{{ fmt(d.fromDate) }}</strong> {{ 'tickets.until' | t }} <strong class="tnum">{{ fmt(d.toDate) }}</strong>
     </p>
 
     <section class="stat-grid">
       <article class="stat-card">
         <div class="stat-card__top">
           <div>
-            <span class="label-caps">Jumlah Tiket</span>
+            <span class="label-caps">{{ 'tickets.totalTickets' | t }}</span>
             <div class="stat-value">{{ d.totalTickets }}</div>
           </div>
           <span class="icon-tile"><span class="material-symbols-outlined">confirmation_number</span></span>
         </div>
-        <span class="stat-meta">No. Tiket unik yang didaftarkan</span>
+        <span class="stat-meta">{{ 'tickets.totalTicketsMeta' | t }}</span>
       </article>
 
       <article class="stat-card">
         <div class="stat-card__top">
           <div>
-            <span class="label-caps">Jumlah Transaksi</span>
+            <span class="label-caps">{{ 'tickets.totalTransactions' | t }}</span>
             <div class="stat-value">{{ d.totalTransactions }}</div>
           </div>
           <span class="icon-tile"><span class="material-symbols-outlined">receipt_long</span></span>
         </div>
-        <span class="stat-meta">Simpanan yang menggunakan No. Tiket</span>
+        <span class="stat-meta">{{ 'tickets.totalTransactionsMeta' | t }}</span>
       </article>
 
       <article class="stat-card">
         <div class="stat-card__top">
           <div>
-            <span class="label-caps">Pengguna Aktif</span>
+            <span class="label-caps">{{ 'tickets.activeUsers' | t }}</span>
             <div class="stat-value">{{ d.activeUsers }}</div>
           </div>
           <span class="icon-tile"><span class="material-symbols-outlined">group</span></span>
         </div>
-        <span class="stat-meta">Pengguna yang membuat kemaskini</span>
+        <span class="stat-meta">{{ 'tickets.activeUsersMeta' | t }}</span>
       </article>
     </section>
 
@@ -119,17 +118,17 @@
           <div>
             <h2 class="card-title">
               <span class="material-symbols-outlined">bar_chart</span>
-              Transaksi Harian
+              {{ 'tickets.daily' | t }}
             </h2>
-            <p class="card-subtitle">Bilangan transaksi bertiket mengikut hari.</p>
+            <p class="card-subtitle">{{ 'tickets.dailySubtitle' | t }}</p>
           </div>
         </div>
         <div class="card-body">
-          <div class="ticket-empty" *ngIf="d.totalTransactions === 0">Tiada transaksi dalam tempoh ini.</div>
+          <div class="ticket-empty" *ngIf="d.totalTransactions === 0">{{ 'tickets.noTransactions' | t }}</div>
           <div class="ticket-chart" *ngIf="d.totalTransactions > 0" role="img"
-               [attr.aria-label]="'Transaksi harian dari ' + fmt(d.fromDate) + ' hingga ' + fmt(d.toDate)">
+               [attr.aria-label]="'tickets.dailyChartAria' | t: { from: fmt(d.fromDate), to: fmt(d.toDate) }">
             <div class="ticket-chart__col" *ngFor="let day of d.daily; let i = index"
-                 [title]="fmt(day.label) + ': ' + day.count + ' transaksi'">
+                 [title]="'tickets.dailyBarTitle' | t: { date: fmt(day.label), n: day.count }">
               <span class="ticket-chart__value tnum" *ngIf="day.count > 0">{{ day.count }}</span>
               <div class="ticket-chart__bar" [class.is-zero]="day.count === 0"
                    [style.height.%]="day.count === 0 ? 0 : (day.count / dailyMax()) * 100"></div>
@@ -144,22 +143,22 @@
           <div>
             <h2 class="card-title">
               <span class="material-symbols-outlined">category</span>
-              Mengikut Modul
+              {{ 'tickets.byModule' | t }}
             </h2>
-            <p class="card-subtitle">Pecahan transaksi bertiket.</p>
+            <p class="card-subtitle">{{ 'tickets.byModuleSubtitle' | t }}</p>
           </div>
         </div>
         <ul class="card-body ticket-bars">
           <li>
-            <div class="ticket-bar-label"><span>Update Discharge Time</span><span class="tnum muted">{{ d.dischargeCount }} · {{ modulePercent(d.dischargeCount) }}%</span></div>
+            <div class="ticket-bar-label"><span>{{ 'tickets.barDischarge' | t }}</span><span class="tnum muted">{{ d.dischargeCount }} · {{ modulePercent(d.dischargeCount) }}%</span></div>
             <div class="ticket-bar-track"><div class="ticket-bar-fill" [style.width.%]="modulePercent(d.dischargeCount)"></div></div>
           </li>
           <li>
-            <div class="ticket-bar-label"><span>Update Death Date</span><span class="tnum muted">{{ d.deathCount }} · {{ modulePercent(d.deathCount) }}%</span></div>
+            <div class="ticket-bar-label"><span>{{ 'tickets.barDeath' | t }}</span><span class="tnum muted">{{ d.deathCount }} · {{ modulePercent(d.deathCount) }}%</span></div>
             <div class="ticket-bar-track"><div class="ticket-bar-fill" [style.width.%]="modulePercent(d.deathCount)"></div></div>
           </li>
           <li>
-            <div class="ticket-bar-label"><span>PD103 Inpatient Report</span><span class="tnum muted">{{ d.pd103Count }} · {{ modulePercent(d.pd103Count) }}%</span></div>
+            <div class="ticket-bar-label"><span>{{ 'tickets.barPd103' | t }}</span><span class="tnum muted">{{ d.pd103Count }} · {{ modulePercent(d.pd103Count) }}%</span></div>
             <div class="ticket-bar-track"><div class="ticket-bar-fill" [style.width.%]="modulePercent(d.pd103Count)"></div></div>
           </li>
           <li *ngFor="let fix of d.fixModules">
@@ -171,11 +170,11 @@
         <div class="card-header ticket-subheader">
           <h3 class="card-title">
             <span class="material-symbols-outlined">person</span>
-            Pengguna Teratas
+            {{ 'tickets.topUsers' | t }}
           </h3>
         </div>
         <div class="card-body">
-          <div class="ticket-empty" *ngIf="d.topUsers.length === 0">Tiada pengguna.</div>
+          <div class="ticket-empty" *ngIf="d.topUsers.length === 0">{{ 'tickets.noUsers' | t }}</div>
           <ul class="ticket-bars" *ngIf="d.topUsers.length > 0">
             <li *ngFor="let user of d.topUsers">
               <div class="ticket-bar-label"><span class="ticket-ellipsis" [title]="user.label">{{ user.label }}</span><strong class="tnum">{{ user.count }}</strong></div>
@@ -193,22 +192,22 @@
       <div>
         <h2 class="card-title">
           <span class="material-symbols-outlined">list_alt</span>
-          Senarai Tiket
-          <span class="badge badge-brand tnum" *ngIf="report() as r">{{ r.totalRecords }} rekod</span>
+          {{ 'tickets.list' | t }}
+          <span class="badge badge-brand tnum" *ngIf="report() as r">{{ 'tickets.recordCount' | t: { n: r.totalRecords } }}</span>
         </h2>
-        <p class="card-subtitle" *ngIf="report() as r">Tempoh {{ fmt(r.fromDate) }} hingga {{ fmt(r.toDate) }}. Kemaskini PD103 dikumpul satu baris bagi setiap simpanan.</p>
+        <p class="card-subtitle" *ngIf="report() as r">{{ 'tickets.listSubtitle' | t: { from: fmt(r.fromDate), to: fmt(r.toDate) } }}</p>
       </div>
     </div>
 
     <div class="empty-state" *ngIf="isLoadingReport()">
       <span class="material-symbols-outlined spin">progress_activity</span>
-      <span>Menjana laporan...</span>
+      <span>{{ 'tickets.generatingReport' | t }}</span>
     </div>
 
     <ng-container *ngIf="!isLoadingReport() && report() as r">
       <div class="empty-state" *ngIf="r.rows.length === 0">
         <span class="material-symbols-outlined">inbox</span>
-        <span>Tiada tiket dalam tempoh dipilih.</span>
+        <span>{{ 'tickets.noTickets' | t }}</span>
       </div>
 
       <ng-container *ngIf="r.rows.length > 0">
@@ -217,13 +216,13 @@
             <thead>
               <tr>
                 <th class="num">#</th>
-                <th>No. Tiket</th>
-                <th>Modul</th>
-                <th>Tarikh Kemaskini</th>
-                <th>Oleh</th>
-                <th>Rujukan</th>
-                <th>Perubahan</th>
-                <th>Sebab</th>
+                <th>{{ 'common.ticketNo' | t }}</th>
+                <th>{{ 'tickets.colModule' | t }}</th>
+                <th>{{ 'tickets.colEditedAt' | t }}</th>
+                <th>{{ 'tickets.colEditedBy' | t }}</th>
+                <th>{{ 'tickets.colReference' | t }}</th>
+                <th>{{ 'tickets.colChanges' | t }}</th>
+                <th>{{ 'common.reason' | t }}</th>
               </tr>
             </thead>
             <tbody>
@@ -259,11 +258,11 @@
                     [class.badge-success]="row.module === 'PD103'">{{ moduleLabel(row.module) }}</span>
             </div>
             <dl class="ticket-card__grid">
-              <div><dt class="label-caps">Tarikh</dt><dd class="tnum">{{ fmt(row.editedAt) }}</dd></div>
-              <div><dt class="label-caps">Oleh</dt><dd>{{ row.editedName || row.editedBy }}</dd></div>
-              <div class="ticket-card__wide"><dt class="label-caps">Rujukan</dt><dd>{{ reference(row) }}</dd></div>
-              <div class="ticket-card__wide"><dt class="label-caps">Perubahan</dt><dd>{{ row.changeSummary || '-' }}</dd></div>
-              <div class="ticket-card__wide" *ngIf="row.reason"><dt class="label-caps">Sebab</dt><dd>{{ row.reason }}</dd></div>
+              <div><dt class="label-caps">{{ 'common.date' | t }}</dt><dd class="tnum">{{ fmt(row.editedAt) }}</dd></div>
+              <div><dt class="label-caps">{{ 'tickets.colEditedBy' | t }}</dt><dd>{{ row.editedName || row.editedBy }}</dd></div>
+              <div class="ticket-card__wide"><dt class="label-caps">{{ 'tickets.colReference' | t }}</dt><dd>{{ reference(row) }}</dd></div>
+              <div class="ticket-card__wide"><dt class="label-caps">{{ 'tickets.colChanges' | t }}</dt><dd>{{ row.changeSummary || '-' }}</dd></div>
+              <div class="ticket-card__wide" *ngIf="row.reason"><dt class="label-caps">{{ 'common.reason' | t }}</dt><dd>{{ row.reason }}</dd></div>
             </dl>
           </li>
         </ul>

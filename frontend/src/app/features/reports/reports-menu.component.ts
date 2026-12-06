@@ -2,7 +2,10 @@ import { Component, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
+/** title, description, frequency and category hold i18n keys (reports.*). */
 interface ReportMenuItem {
   title: string;
   description: string;
@@ -16,92 +19,92 @@ interface ReportMenuItem {
 @Component({
   selector: 'app-reports-menu',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './reports-menu.component.html',
   styleUrl: './reports-menu.component.css'
 })
 export class ReportsMenuComponent {
   readonly reportItems: ReportMenuItem[] = [
     {
-      title: 'Update PD103 Bancian Harian Wad',
-      description: 'Modul sedia ada untuk semakan, cetakan, dan kemas kini data PD103.',
+      title: 'reports.pd103.menuTitle',
+      description: 'reports.pd103.menuDesc',
       route: '/reports/pd103',
       status: 'Ready',
-      frequency: 'Harian',
+      frequency: 'reports.freq.daily',
       icon: 'bed',
-      category: 'Banci Wad'
+      category: 'reports.category.wardCensus'
     },
     {
-      title: 'Data Lean',
-      description: 'Menu awal untuk report Data Lean.',
+      title: 'reports.lean.title',
+      description: 'reports.lean.menuDesc',
       route: '/reports/lean',
       status: 'Pending',
-      frequency: 'TBC',
+      frequency: 'reports.freq.tbc',
       icon: 'speed',
-      category: 'Lean Healthcare'
+      category: 'reports.category.lean'
     },
     {
-      title: 'Data Admission (ETD) Bulanan',
-      description: 'Menu awal untuk laporan admission ETD secara bulanan.',
+      title: 'reports.admissionEtd.title',
+      description: 'reports.admissionEtd.menuDesc',
       route: '/reports/admission-etd',
       status: 'Pending',
-      frequency: 'Bulanan',
+      frequency: 'reports.freq.monthly',
       icon: 'emergency',
-      category: 'Unit ETD'
+      category: 'reports.category.etd'
     },
     {
-      title: 'Data Diagnosis DAMA Bulanan',
-      description: 'Pilih tempoh tarikh dan jana fail Excel untuk kes discaj jenis DAMA.',
+      title: 'reports.dama.title',
+      description: 'reports.dama.menuDesc',
       route: '/reports/dama-diagnosis',
       status: 'Ready',
-      frequency: 'Bulanan',
+      frequency: 'reports.freq.monthly',
       icon: 'clinical_notes',
-      category: 'Rekod Klinikal'
+      category: 'reports.category.clinicalRecords'
     },
     {
-      title: 'Referral Jabatan Kecemasan ke Psikiatri',
-      description: 'Menu awal untuk laporan tahunan referral dari Jabatan Kecemasan.',
+      title: 'reports.referralEmergency.title',
+      description: 'reports.referralEmergency.menuDesc',
       route: '/reports/referral-emergency-psychiatry',
       status: 'Pending',
-      frequency: 'Tahunan',
+      frequency: 'reports.freq.yearly',
       icon: 'psychology',
-      category: 'Psikiatri & ETD'
+      category: 'reports.category.psychiatryEtd'
     },
     {
-      title: 'Referral Jabatan Lain ke Psikiatri',
-      description: 'Menu awal untuk laporan tahunan referral dari Medical, Surgical, Ortho, O&G dan Paeds.',
+      title: 'reports.referralOther.title',
+      description: 'reports.referralOther.menuDesc',
       route: '/reports/referral-other-departments-psychiatry',
       status: 'Pending',
-      frequency: 'Tahunan',
+      frequency: 'reports.freq.yearly',
       icon: 'sync_alt',
-      category: 'Inter-Jabatan'
+      category: 'reports.category.interDepartment'
     },
     {
-      title: 'Data Semua UserID Aktif',
-      description: 'Menu awal untuk listing semua userID yang masih aktif.',
+      title: 'reports.activeUsers.title',
+      description: 'reports.activeUsers.menuDesc',
       route: '/reports/active-user-ids',
       status: 'Pending',
-      frequency: 'Semasa',
+      frequency: 'reports.freq.current',
       icon: 'badge',
-      category: 'Akses Pengguna'
+      category: 'reports.category.userAccess'
     },
     {
-      title: 'Pesakit Tanpa Discharge Summary Baharu',
-      description: 'Menu awal untuk exception report selepas pembatalan discharge summary.',
+      title: 'reports.dischargeSummary.title',
+      description: 'reports.dischargeSummary.menuDesc',
       route: '/reports/discharge-summary-exception',
       status: 'Pending',
-      frequency: 'Permohonan baharu',
+      frequency: 'reports.freq.newRequest',
       icon: 'assignment_late',
-      category: 'Pematuhan Discaj'
+      category: 'reports.category.dischargeCompliance'
     },
     {
-      title: 'Kes Rujukan ke Psikiatri Mengikut Jenis Kes',
-      description: 'Menu awal untuk pecahan kes baharu dan kes ulangan.',
+      title: 'reports.referralBreakdown.title',
+      description: 'reports.referralBreakdown.menuDesc',
       route: '/reports/referral-case-breakdown',
       status: 'Pending',
-      frequency: 'Tahunan',
+      frequency: 'reports.freq.yearly',
       icon: 'bar_chart',
-      category: 'Banci Epidemiologi'
+      category: 'reports.category.epidemiology'
     }
   ];
 
@@ -121,7 +124,7 @@ export class ReportsMenuComponent {
     return this.reportItems
       .map((item, index) => ({ ...item, number: String(index + 1).padStart(2, '0') }))
       .filter((item) =>
-        (!q || `${item.title} ${item.description} ${item.category}`.toLowerCase().includes(q)) &&
+        (!q || `${this.i18n.t(item.title)} ${this.i18n.t(item.description)} ${this.i18n.t(item.category)}`.toLowerCase().includes(q)) &&
         (frequency === 'ALL' || item.frequency === frequency) &&
         (status === 'ALL' || item.status === status)
       );
@@ -130,6 +133,8 @@ export class ReportsMenuComponent {
   readonly hasFilters = computed(
     () => !!this.query() || this.frequencyFilter() !== 'ALL' || this.statusFilter() !== 'ALL'
   );
+
+  constructor(private readonly i18n: I18nService) {}
 
   resetFilters(): void {
     this.query.set('');

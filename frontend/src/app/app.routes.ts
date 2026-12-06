@@ -37,18 +37,18 @@ export const appRoutes: Routes = [
         path: 'reports/lean',
         component: ReportPlaceholderComponent,
         data: {
-          reportTitle: 'Data Lean',
-          reportDescription: 'Listing atau report untuk data Lean seperti yang diminta oleh HSI.',
-          reportStatus: 'Menu disediakan. Logik report belum dibina.'
+          reportTitle: 'reports.lean.title',
+          reportDescription: 'reports.lean.description',
+          reportStatus: 'reports.lean.status'
         }
       },
       {
         path: 'reports/admission-etd',
         component: ReportPlaceholderComponent,
         data: {
-          reportTitle: 'Data Admission (ETD) Bulanan',
-          reportDescription: 'Laporan bulanan untuk data admission berdasarkan ETD.',
-          reportStatus: 'Menu disediakan. Query dan output report belum dibina.'
+          reportTitle: 'reports.admissionEtd.title',
+          reportDescription: 'reports.admissionEtd.description',
+          reportStatus: 'reports.admissionEtd.status'
         }
       },
       {
@@ -59,45 +59,45 @@ export const appRoutes: Routes = [
         path: 'reports/referral-emergency-psychiatry',
         component: ReportPlaceholderComponent,
         data: {
-          reportTitle: 'Referral Jabatan Kecemasan ke Psikiatri',
-          reportDescription: 'Laporan tahunan bilangan referral daripada Jabatan Kecemasan ke Jabatan Psikiatri.',
-          reportStatus: 'Menu disediakan. Report tahunan belum dibina.'
+          reportTitle: 'reports.referralEmergency.title',
+          reportDescription: 'reports.referralEmergency.description',
+          reportStatus: 'reports.referralEmergency.status'
         }
       },
       {
         path: 'reports/referral-other-departments-psychiatry',
         component: ReportPlaceholderComponent,
         data: {
-          reportTitle: 'Referral Jabatan Lain ke Psikiatri',
-          reportDescription: 'Laporan tahunan referral daripada Medical, Surgical, Ortho, O&G dan Paeds ke Jabatan Psikiatri.',
-          reportStatus: 'Menu disediakan. Report tahunan belum dibina.'
+          reportTitle: 'reports.referralOther.title',
+          reportDescription: 'reports.referralOther.description',
+          reportStatus: 'reports.referralOther.status'
         }
       },
       {
         path: 'reports/active-user-ids',
         component: ReportPlaceholderComponent,
         data: {
-          reportTitle: 'Data Semua UserID Aktif',
-          reportDescription: 'Listing semua userID yang masih aktif sehingga kini.',
-          reportStatus: 'Menu disediakan. Sumber data user aktif belum disambungkan.'
+          reportTitle: 'reports.activeUsers.title',
+          reportDescription: 'reports.activeUsers.description',
+          reportStatus: 'reports.activeUsers.status'
         }
       },
       {
         path: 'reports/discharge-summary-exception',
         component: ReportPlaceholderComponent,
         data: {
-          reportTitle: 'Pesakit Tanpa Discharge Summary Baharu',
-          reportDescription: 'Senarai pesakit yang doktor tidak submit discharge summary selepas pembatalan dan penghantaran baharu.',
-          reportStatus: 'Menu disediakan. Kriteria semakan exception belum dibina.'
+          reportTitle: 'reports.dischargeSummary.title',
+          reportDescription: 'reports.dischargeSummary.description',
+          reportStatus: 'reports.dischargeSummary.status'
         }
       },
       {
         path: 'reports/referral-case-breakdown',
         component: ReportPlaceholderComponent,
         data: {
-          reportTitle: 'Kes Rujukan ke Psikiatri Mengikut Jenis Kes',
-          reportDescription: 'Laporan tahunan referral daripada Medical, Surgical, O&G, Paed dan Ortho dengan pecahan kes baharu dan ulangan.',
-          reportStatus: 'Menu disediakan. Pecahan kes baharu dan ulangan belum dibina.'
+          reportTitle: 'reports.referralBreakdown.title',
+          reportDescription: 'reports.referralBreakdown.description',
+          reportStatus: 'reports.referralBreakdown.status'
         }
       },
       { path: 'reports/audit', component: ReportAuditLogComponent },

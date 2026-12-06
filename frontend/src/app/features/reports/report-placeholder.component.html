@@ -1,17 +1,17 @@
 <section class="page">
   <nav class="breadcrumb" aria-label="Breadcrumb">
-    <a routerLink="/reports">HSI Reports</a>
+    <a routerLink="/reports">{{ 'reports.menu.title' | t }}</a>
     <span class="material-symbols-outlined icon-sm">chevron_right</span>
-    <span class="current">{{ reportTitle }}</span>
+    <span class="current">{{ reportTitle | t }}</span>
   </nav>
 
   <header class="page-header">
     <div class="page-header__text">
       <div class="page-eyebrow">
-        <span class="badge badge-placeholder badge-dot">Pending Build</span>
+        <span class="badge badge-placeholder badge-dot">{{ 'reports.placeholder.pendingBuild' | t }}</span>
       </div>
-      <h1 class="page-title">{{ reportTitle }}</h1>
-      <p class="page-subtitle">{{ reportDescription }}</p>
+      <h1 class="page-title">{{ reportTitle | t }}</h1>
+      <p class="page-subtitle">{{ reportDescription | t }}</p>
     </div>
   </header>
 
@@ -19,17 +19,17 @@
     <div class="card-body status-body">
       <span class="icon-tile pending"><span class="material-symbols-outlined">construction</span></span>
       <div class="status-text">
-        <h2 class="card-title">Status Semasa</h2>
-        <p>{{ reportStatus }}</p>
+        <h2 class="card-title">{{ 'reports.placeholder.currentStatus' | t }}</h2>
+        <p>{{ reportStatus | t }}</p>
       </div>
     </div>
     <div class="card-footer actions">
       <a class="btn btn-secondary" routerLink="/reports">
         <span class="material-symbols-outlined">arrow_back</span>
-        Kembali ke senarai report
+        {{ 'reports.placeholder.backToList' | t }}
       </a>
       <a class="btn btn-primary" routerLink="/reports/pd103">
-        Buka modul PD103
+        {{ 'reports.placeholder.openPd103' | t }}
         <span class="material-symbols-outlined">arrow_forward</span>
       </a>
     </div>

@@ -1,7 +1,7 @@
 <app-his-fix-shell
-  title="Patient in Many Wards"
+  [title]="'hisfix.multiWard.title' | t"
   icon="call_split"
-  description="Pesakit dipaparkan di beberapa wad serentak kerana flag admission_active / admission_confirmed atau transfer_confirmed tertinggal selepas pemindahan. Cari MRN, tandakan &quot;Betulkan&quot; hanya pada baris yang salah dan pilih nilai 0/1 yang betul; baris lain tidak disentuh."
+  [description]="'hisfix.multiWard.description' | t"
   [busy]="isSaving()"
   [errorMessage]="errorMessage()"
   [successMessage]="successMessage()"
@@ -15,12 +15,12 @@
 
   <div shellSearch class="search-row">
     <label class="field search-field">
-      <span class="field-label">MRN Pesakit</span>
-      <input class="input" type="text" [(ngModel)]="mrn" (keyup.enter)="search()" placeholder="cth. 321155">
+      <span class="field-label">{{ 'hisfix.shell.patientMrn' | t }}</span>
+      <input class="input" type="text" [(ngModel)]="mrn" (keyup.enter)="search()" [placeholder]="'hisfix.shell.mrnPlaceholder' | t">
     </label>
     <button class="btn btn-primary" type="button" (click)="search()" [disabled]="isSearching() || isSaving()">
       <span class="material-symbols-outlined" [class.spin]="isSearching()">{{ isSearching() ? 'progress_activity' : 'search' }}</span>
-      {{ isSearching() ? 'Mencari...' : 'Cari Rekod' }}
+      {{ (isSearching() ? 'common.searching' : 'hisfix.shell.searchRecords') | t }}
     </button>
   </div>
 
@@ -28,7 +28,7 @@
     <section class="card" *ngIf="!isSearching() && results().length === 0 && !errorMessage()">
       <div class="empty-state">
         <span class="material-symbols-outlined">search_off</span>
-        <span>Tiada encounter dalam-pesakit dijumpai untuk MRN ini.</span>
+        <span>{{ 'hisfix.multiWard.empty' | t }}</span>
       </div>
     </section>
 
@@ -37,31 +37,29 @@
         <div class="card-header">
           <div class="card-heading">
             <h2 class="card-title"><span class="step-badge">2</span> Encounter {{ result.encounterId }}</h2>
-            <span class="card-subtitle">MRN {{ result.patientMrn }} &middot; daftar {{ result.encounterTimestamp || '-' }}</span>
+            <span class="card-subtitle">{{ 'hisfix.multiWard.encounterSubtitle' | t: { mrn: result.patientMrn, date: result.encounterTimestamp || '-' } }}</span>
           </div>
         </div>
         <div class="card-body step-body">
           <div class="alert alert-warning" role="note">
             <span class="material-symbols-outlined">warning</span>
             <span>
-              Penginapan sebenar yang terdahulu (wad lama yang pesakit memang pernah duduk) dan pemindahan yang sudah
-              disahkan biasanya <strong>dibiarkan</strong>. Betulkan hanya baris yang menyebabkan pesakit muncul di wad yang
-              salah. Tiada butang "kosongkan semua wad lain" &mdash; setiap baris mesti dipilih sendiri.
+              {{ 'hisfix.multiWard.warningBefore' | t }} <strong>{{ 'hisfix.multiWard.warningStrong' | t }}</strong>{{ 'hisfix.multiWard.warningAfter' | t }}
             </span>
           </div>
 
           <div class="search-row">
             <label class="field" *ngIf="results().length > 1">
-              <span class="field-label">Pesakit (MRN)</span>
+              <span class="field-label">{{ 'hisfix.multiWard.patientLabel' | t }}</span>
               <select class="input" [ngModel]="activeIndex()" (ngModelChange)="selectPatient($event)" [disabled]="isSaving() || isSearching()">
                 <option *ngFor="let item of results(); let i = index" [ngValue]="i">{{ item.patientMrn }} &mdash; encounter {{ item.encounterId }}</option>
               </select>
             </label>
             <label class="field" *ngIf="result.recentEncounters.length > 0">
-              <span class="field-label">Encounter dalam-pesakit (terkini dahulu)</span>
+              <span class="field-label">{{ 'hisfix.multiWard.encounterLabel' | t }}</span>
               <select class="input" [ngModel]="result.encounterId" (ngModelChange)="switchEncounter($event)" [disabled]="isSaving() || isSearching()">
                 <option *ngFor="let enc of result.recentEncounters" [ngValue]="enc.encounterId">
-                  {{ enc.encounterId }} &middot; {{ enc.encounterTimestamp || '-' }} &middot; discaj {{ enc.dischargeDate || '-' }} &middot; active {{ enc.encounterActive }}
+                  {{ enc.encounterId }} &middot; {{ enc.encounterTimestamp || '-' }} &middot; {{ 'hisfix.multiWard.dischargeShort' | t }} {{ enc.dischargeDate || '-' }} &middot; active {{ enc.encounterActive }}
                 </option>
               </select>
             </label>
@@ -71,31 +69,31 @@
 
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title">Admissions (enc_admissions)</h2>
-          <span class="badge badge-neutral">{{ result.admissions.length }} rekod</span>
+          <h2 class="card-title">{{ 'hisfix.multiWard.admissionsTitle' | t }}</h2>
+          <span class="badge badge-neutral">{{ 'hisfix.multiWard.recordCount' | t: { n: result.admissions.length } }}</span>
         </div>
         <div class="empty-state" *ngIf="result.admissions.length === 0">
           <span class="material-symbols-outlined">search_off</span>
-          <span>Tiada admission bagi encounter ini.</span>
+          <span>{{ 'hisfix.multiWard.noAdmissions' | t }}</span>
         </div>
         <div class="table-wrap" *ngIf="result.admissions.length > 0">
           <table class="data-table">
             <thead>
               <tr>
-                <th>Betulkan</th>
+                <th>{{ 'hisfix.multiWard.colFix' | t }}</th>
                 <th>Admission</th>
-                <th>Wad</th>
-                <th>Katil</th>
-                <th>Tiba</th>
-                <th>Keluar</th>
-                <th>Active</th>
-                <th>Confirmed</th>
+                <th>{{ 'common.ward' | t }}</th>
+                <th>{{ 'hisfix.multiWard.colBed' | t }}</th>
+                <th>{{ 'hisfix.multiWard.colArrival' | t }}</th>
+                <th>{{ 'hisfix.multiWard.colDepart' | t }}</th>
+                <th>{{ 'hisfix.multiWard.colActive' | t }}</th>
+                <th>{{ 'hisfix.multiWard.colConfirmed' | t }}</th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let row of result.admissions" [class.is-selected]="isTicked(admissionKey(row))">
                 <td>
-                  <input type="checkbox" [checked]="isTicked(admissionKey(row))" (change)="toggleAdmission(row, $any($event.target).checked)" [disabled]="isSaving()" [attr.aria-label]="'Betulkan admission ' + row.admissionId">
+                  <input type="checkbox" [checked]="isTicked(admissionKey(row))" (change)="toggleAdmission(row, $any($event.target).checked)" [disabled]="isSaving()" [attr.aria-label]="'hisfix.multiWard.fixAdmissionAria' | t: { id: row.admissionId }">
                 </td>
                 <td class="mono">{{ row.admissionId }}</td>
                 <td>{{ row.wardName || '-' }} <small class="muted mono">({{ row.wardCode || '-' }})</small></td>
@@ -128,28 +126,28 @@
 
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title">Transfers (enc_transfers)</h2>
-          <span class="badge badge-neutral">{{ result.transfers.length }} rekod</span>
+          <h2 class="card-title">{{ 'hisfix.multiWard.transfersTitle' | t }}</h2>
+          <span class="badge badge-neutral">{{ 'hisfix.multiWard.recordCount' | t: { n: result.transfers.length } }}</span>
         </div>
         <div class="empty-state" *ngIf="result.transfers.length === 0">
           <span class="material-symbols-outlined">search_off</span>
-          <span>Tiada pemindahan bagi encounter ini.</span>
+          <span>{{ 'hisfix.multiWard.noTransfers' | t }}</span>
         </div>
         <div class="table-wrap" *ngIf="result.transfers.length > 0">
           <table class="data-table">
             <thead>
               <tr>
-                <th>Betulkan</th>
+                <th>{{ 'hisfix.multiWard.colFix' | t }}</th>
                 <th>Transfer</th>
-                <th>Dari &rarr; Ke</th>
-                <th>Masa</th>
-                <th>Confirmed</th>
+                <th>{{ 'hisfix.multiWard.colFromTo' | t }}</th>
+                <th>{{ 'common.time' | t }}</th>
+                <th>{{ 'hisfix.multiWard.colConfirmed' | t }}</th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let row of result.transfers" [class.is-selected]="isTicked(transferKey(row))">
                 <td>
-                  <input type="checkbox" [checked]="isTicked(transferKey(row))" (change)="toggleTransfer(row, $any($event.target).checked)" [disabled]="isSaving()" [attr.aria-label]="'Betulkan transfer ' + row.transferId">
+                  <input type="checkbox" [checked]="isTicked(transferKey(row))" (change)="toggleTransfer(row, $any($event.target).checked)" [disabled]="isSaving()" [attr.aria-label]="'hisfix.multiWard.fixTransferAria' | t: { id: row.transferId }">
                 </td>
                 <td class="mono">{{ row.transferId }}</td>
                 <td>
@@ -177,7 +175,7 @@
   <div shellForm>
     <dl class="summary-strip">
       <div>
-        <dt class="label-caps">Perubahan ({{ changes().length }} baris)</dt>
+        <dt class="label-caps">{{ 'hisfix.multiWard.changesLabel' | t: { n: changes().length } }}</dt>
         <dd *ngFor="let change of changes()" class="mono">
           {{ change.label }}:
           <span *ngFor="let entry of change.values | keyvalue; let last = last">{{ entry.key }} {{ change.expected[entry.key] }} &rarr; {{ entry.value }}{{ last ? '' : ', ' }}</span>

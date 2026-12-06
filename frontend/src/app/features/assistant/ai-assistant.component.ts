@@ -2,11 +2,15 @@ import { Component, ElementRef, ViewChild, effect, signal } from '@angular/core'
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { API_BASE_URL } from '../../core/api.config';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { AiAssistantService, AiAssistantChatResponse } from '../../core/ai-assistant.service';
 
 interface ChatMessage {
   role: 'assistant' | 'user';
   content: string;
+  // locally produced text: translated at render time so it follows the language toggle
+  contentKey?: string;
   actionType?: string;
   actionLabel?: string;
   downloadUrl?: string;
@@ -15,7 +19,7 @@ interface ChatMessage {
 @Component({
   selector: 'app-ai-assistant',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './ai-assistant.component.html',
   styleUrl: './ai-assistant.component.css'
 })
@@ -27,14 +31,15 @@ export class AiAssistantComponent {
   readonly messages = signal<ChatMessage[]>([
     {
       role: 'assistant',
-      content: 'Saya AI Assistant untuk HSI Utilities. Saya boleh bantu terangkan menu, report sedia ada, dan langkah asas troubleshooting atau deploy.'
+      content: '',
+      contentKey: 'assistant.welcome'
     }
   ]);
 
   draft = '';
   modelLabel = '';
 
-  constructor(private readonly aiAssistantService: AiAssistantService) {
+  constructor(private readonly aiAssistantService: AiAssistantService, private readonly i18n: I18nService) {
     effect(() => {
       this.messages();
       queueMicrotask(() => this.scrollToBottom());
@@ -58,14 +63,17 @@ export class AiAssistantComponent {
 
     this.aiAssistantService.chat({
       message,
-      history: history.filter((item) => !!item.content?.trim())
+      history: history
+        .map((item) => item.contentKey ? { role: item.role, content: this.i18n.t(item.contentKey) } : item)
+        .filter((item) => !!item.content?.trim())
     }).subscribe({
       next: (response: AiAssistantChatResponse) => {
         this.isSending.set(false);
         this.modelLabel = response.model || '';
         this.messages.set(this.messages().concat([{
           role: 'assistant',
-          content: response.reply || 'Tiada jawapan diterima.',
+          content: response.reply || '',
+          contentKey: response.reply ? undefined : 'assistant.noReply',
           actionType: response.actionType,
           actionLabel: response.actionLabel,
           downloadUrl: response.downloadUrl
@@ -73,12 +81,12 @@ export class AiAssistantComponent {
       },
       error: (error) => {
         this.isSending.set(false);
-        const reply = error?.status === 401
-          ? 'Session anda mungkin telah tamat. Sila login semula.'
+        const replyKey = error?.status === 401
+          ? 'assistant.sessionExpired'
           : error?.status === 403
-            ? 'AI Assistant hanya dibenarkan untuk pengguna ADMIN.'
-            : 'AI Assistant tidak dapat dihubungi sekarang. Cuba lagi sebentar.';
-        this.messages.set(this.messages().concat([{ role: 'assistant', content: reply }]));
+            ? 'assistant.adminOnly'
+            : 'assistant.unreachable';
+        this.messages.set(this.messages().concat([{ role: 'assistant', content: '', contentKey: replyKey }]));
       }
     });
   }

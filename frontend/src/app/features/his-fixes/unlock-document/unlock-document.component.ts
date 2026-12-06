@@ -1,6 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { HisFixApiService, HisFixAuditEntry } from '../his-fix-api.service';
 import { HisFixShellComponent } from '../shared/his-fix-shell.component';
 
@@ -24,7 +26,7 @@ const MAX_IDS = 50;
 @Component({
   selector: 'app-unlock-document',
   standalone: true,
-  imports: [CommonModule, FormsModule, HisFixShellComponent],
+  imports: [CommonModule, FormsModule, HisFixShellComponent, TranslatePipe],
   templateUrl: './unlock-document.component.html'
 })
 export class UnlockDocumentComponent {
@@ -43,12 +45,12 @@ export class UnlockDocumentComponent {
   reason = '';
   private searchedMrn = '';
 
-  constructor(private readonly api: HisFixApiService) {}
+  constructor(private readonly api: HisFixApiService, private readonly i18n: I18nService) {}
 
   search(): void {
     const mrn = this.mrn.trim();
     if (!mrn) {
-      this.errorMessage.set('Sila masukkan MRN pesakit.');
+      this.errorMessage.set(this.i18n.t('hisfix.shell.enterMrn'));
       return;
     }
     this.isSearching.set(true);
@@ -69,7 +71,7 @@ export class UnlockDocumentComponent {
         this.auditEntries.set([]);
         this.hasSearched.set(true);
         this.isSearching.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Carian gagal.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.shell.searchFailed'));
       }
     });
   }
@@ -83,7 +85,7 @@ export class UnlockDocumentComponent {
     if (current.includes(row.docDetailAccessId)) {
       this.selectedIds.set(current.filter((id) => id !== row.docDetailAccessId));
     } else if (current.length >= MAX_IDS) {
-      this.errorMessage.set(`Maksimum ${MAX_IDS} dokumen sekali gus.`);
+      this.errorMessage.set(this.i18n.t('hisfix.unlockDocument.maxDocs', { max: MAX_IDS }));
       return;
     } else {
       this.selectedIds.set([...current, row.docDetailAccessId]);
@@ -111,7 +113,7 @@ export class UnlockDocumentComponent {
   confirmText(): string {
     const count = this.selectedIds().length;
     return count > 0
-      ? `Buka kunci ${count} dokumen untuk MRN ${this.searchedMrn}.\naccess_flag: 1 -> 0`
+      ? this.i18n.t('hisfix.unlockDocument.confirm', { n: count, mrn: this.searchedMrn })
       : '';
   }
 
@@ -136,17 +138,17 @@ export class UnlockDocumentComponent {
         this.reason = '';
         if (result.dryRun) {
           // Nothing was saved: keep the rows pending.
-          this.successMessage.set(`DRY RUN: ${ids.length} dokumen akan dibuka kunci (access_flag 1 -> 0, tidak disimpan).`);
+          this.successMessage.set(this.i18n.t('hisfix.unlockDocument.dryRunResult', { n: ids.length }));
         } else {
           this.rows.set(this.rows().filter((item) => !ids.includes(item.docDetailAccessId)));
           this.selectedIds.set([]);
-          this.successMessage.set(`${ids.length} dokumen berjaya dibuka kunci.`);
+          this.successMessage.set(this.i18n.t('hisfix.unlockDocument.success', { n: ids.length }));
           this.loadAudit();
         }
       },
       error: (error) => {
         this.isSaving.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Pembetulan gagal.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.shell.fixFailed'));
       }
     });
   }

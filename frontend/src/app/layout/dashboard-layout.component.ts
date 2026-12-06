@@ -1,11 +1,15 @@
-import { Component, DestroyRef, signal } from '@angular/core';
+import { Component, DestroyRef, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from '../core/auth.service';
 import { AiAssistantComponent } from '../features/assistant/ai-assistant.component';
+import { I18nService } from '../core/i18n/i18n.service';
+import { LanguageToggleComponent } from '../core/i18n/language-toggle.component';
+import { TranslatePipe } from '../core/i18n/translate.pipe';
 
+// label, shortLabel and group are i18n keys.
 interface MenuItem {
   label: string;
   shortLabel: string;
@@ -19,36 +23,37 @@ interface MenuItem {
 @Component({
   selector: 'app-dashboard-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, AiAssistantComponent],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, AiAssistantComponent, LanguageToggleComponent, TranslatePipe],
   templateUrl: './dashboard-layout.component.html',
   styleUrl: './dashboard-layout.component.css'
 })
 export class DashboardLayoutComponent {
   readonly menuItems: MenuItem[] = [
-    { label: 'HSI Reports', shortLabel: 'Laporan', route: '/reports', icon: 'query_stats' },
-    { label: 'Update Discharge Time', shortLabel: 'Discaj', route: '/discharge-date', icon: 'schedule' },
-    { label: 'Update Death Date', shortLabel: 'Kematian', route: '/death-date', icon: 'event_busy' },
-    { label: 'Ticket Report', shortLabel: 'Tiket', route: '/ticket-report', icon: 'confirmation_number', requiresAdmin: true },
-    { label: 'Audit Log', shortLabel: 'Audit', route: '/reports/audit', icon: 'verified_user', requiresAdmin: true },
-    { label: 'Complete Transfer (Out Waiting)', shortLabel: 'Transfer', route: '/fix/complete-transfer', icon: 'move_down', requiresAdmin: true, group: 'Pembetulan HIS' },
-    { label: 'Unlock Document', shortLabel: 'Unlock', route: '/fix/unlock-document', icon: 'lock_open', requiresAdmin: true, group: 'Pembetulan HIS' },
-    { label: 'Update Birth Time', shortLabel: 'Masa Lahir', route: '/fix/birth-time', icon: 'child_care', requiresAdmin: true, group: 'Pembetulan HIS' },
-    { label: 'Document Status (Mark as Error)', shortLabel: 'Status Dok', route: '/fix/document-status', icon: 'rule', requiresAdmin: true, group: 'Pembetulan HIS' },
-    { label: 'Encounter Active Flag', shortLabel: 'Encounter', route: '/fix/encounter-active', icon: 'toggle_on', requiresAdmin: true, group: 'Pembetulan HIS' },
-    { label: 'Update Bed Class', shortLabel: 'Kelas', route: '/fix/bed-class', icon: 'bed', requiresAdmin: true, group: 'Pembetulan HIS' },
-    { label: 'Susun Semula Slot Temujanji', shortLabel: 'Slot', route: '/fix/renumber-slots', icon: 'format_list_numbered', requiresAdmin: true, group: 'Pembetulan HIS' },
-    { label: 'Show/Hide Schedule', shortLabel: 'Jadual', route: '/fix/schedule-visibility', icon: 'visibility', requiresAdmin: true, group: 'Pembetulan HIS' },
-    { label: 'Patient in Many Wards', shortLabel: 'Wad', route: '/fix/multi-ward', icon: 'call_split', requiresAdmin: true, group: 'Pembetulan HIS' }
+    { label: 'layout.menu.reports', shortLabel: 'layout.menuShort.reports', route: '/reports', icon: 'query_stats' },
+    { label: 'layout.menu.discharge', shortLabel: 'layout.menuShort.discharge', route: '/discharge-date', icon: 'schedule' },
+    { label: 'layout.menu.death', shortLabel: 'layout.menuShort.death', route: '/death-date', icon: 'event_busy' },
+    { label: 'layout.menu.tickets', shortLabel: 'layout.menuShort.tickets', route: '/ticket-report', icon: 'confirmation_number', requiresAdmin: true },
+    { label: 'layout.menu.audit', shortLabel: 'layout.menuShort.audit', route: '/reports/audit', icon: 'verified_user', requiresAdmin: true },
+    { label: 'layout.menu.completeTransfer', shortLabel: 'layout.menuShort.completeTransfer', route: '/fix/complete-transfer', icon: 'move_down', requiresAdmin: true, group: 'layout.group.hisFix' },
+    { label: 'layout.menu.unlockDocument', shortLabel: 'layout.menuShort.unlockDocument', route: '/fix/unlock-document', icon: 'lock_open', requiresAdmin: true, group: 'layout.group.hisFix' },
+    { label: 'layout.menu.birthTime', shortLabel: 'layout.menuShort.birthTime', route: '/fix/birth-time', icon: 'child_care', requiresAdmin: true, group: 'layout.group.hisFix' },
+    { label: 'layout.menu.documentStatus', shortLabel: 'layout.menuShort.documentStatus', route: '/fix/document-status', icon: 'rule', requiresAdmin: true, group: 'layout.group.hisFix' },
+    { label: 'layout.menu.encounterActive', shortLabel: 'layout.menuShort.encounterActive', route: '/fix/encounter-active', icon: 'toggle_on', requiresAdmin: true, group: 'layout.group.hisFix' },
+    { label: 'layout.menu.bedClass', shortLabel: 'layout.menuShort.bedClass', route: '/fix/bed-class', icon: 'bed', requiresAdmin: true, group: 'layout.group.hisFix' },
+    { label: 'layout.menu.renumberSlots', shortLabel: 'layout.menuShort.renumberSlots', route: '/fix/renumber-slots', icon: 'format_list_numbered', requiresAdmin: true, group: 'layout.group.hisFix' },
+    { label: 'layout.menu.scheduleVisibility', shortLabel: 'layout.menuShort.scheduleVisibility', route: '/fix/schedule-visibility', icon: 'visibility', requiresAdmin: true, group: 'layout.group.hisFix' },
+    { label: 'layout.menu.multiWard', shortLabel: 'layout.menuShort.multiWard', route: '/fix/multi-ward', icon: 'call_split', requiresAdmin: true, group: 'layout.group.hisFix' }
   ];
 
-  readonly currentDateLabel = this.formatCurrentDate();
-  readonly currentHijriLabel = this.formatCurrentHijriDate();
+  readonly currentDateLabel = computed(() => this.formatCurrentDate(this.i18n.locale()));
+  readonly currentHijriLabel = computed(() => this.formatCurrentHijriDate(this.i18n.locale()));
   readonly drawerOpen = signal(false);
   readonly currentSection = signal('');
 
   constructor(
     public readonly authService: AuthService,
     private readonly router: Router,
+    private readonly i18n: I18nService,
     destroyRef: DestroyRef
   ) {
     this.currentSection.set(this.sectionFor(this.router.url));
@@ -115,8 +120,8 @@ export class DashboardLayoutComponent {
     return match?.label ?? '';
   }
 
-  private formatCurrentDate(): string {
-    return new Intl.DateTimeFormat('en-GB', {
+  private formatCurrentDate(locale: string): string {
+    return new Intl.DateTimeFormat(locale, {
       weekday: 'long',
       day: '2-digit',
       month: 'short',
@@ -124,13 +129,15 @@ export class DashboardLayoutComponent {
     }).format(new Date());
   }
 
-  private formatCurrentHijriDate(): string {
-    const label = new Intl.DateTimeFormat('ms-MY-u-ca-islamic', {
+  private formatCurrentHijriDate(locale: string): string {
+    const label = new Intl.DateTimeFormat(locale + '-u-ca-islamic', {
       day: 'numeric',
       month: 'long',
       year: 'numeric'
     }).format(new Date());
 
-    return label.replace(/\s*[Hh]$/, '').trim() + ' H';
+    // ms-MY ends the year with "H", en-GB with "AH"; normalise to one suffix per language.
+    const suffix = locale === 'ms-MY' ? ' H' : ' AH';
+    return label.replace(/\s*(AH|H)$/i, '').trim() + suffix;
   }
 }

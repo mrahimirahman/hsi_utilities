@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HisFixApiService, HisFixAuditEntry, HisFixResult } from '../his-fix-api.service';
 import { HisFixShellComponent } from '../shared/his-fix-shell.component';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 interface ScheduleRow {
   scheduleCode: string;
@@ -30,7 +32,7 @@ const SLUG = 'schedule-visibility';
 @Component({
   selector: 'app-schedule-visibility',
   standalone: true,
-  imports: [CommonModule, FormsModule, HisFixShellComponent],
+  imports: [CommonModule, FormsModule, HisFixShellComponent, TranslatePipe],
   templateUrl: './schedule-visibility.component.html'
 })
 export class ScheduleVisibilityComponent implements OnInit {
@@ -51,7 +53,7 @@ export class ScheduleVisibilityComponent implements OnInit {
   ticketNo = '';
   reason = '';
 
-  constructor(private readonly api: HisFixApiService) {}
+  constructor(private readonly api: HisFixApiService, private readonly i18n: I18nService) {}
 
   ngOnInit(): void {
     this.loadOpened();
@@ -72,7 +74,7 @@ export class ScheduleVisibilityComponent implements OnInit {
   search(): void {
     const value = (this.mode === 'MRN' ? this.mrn : this.name).trim();
     if (!value) {
-      this.errorMessage.set(this.mode === 'MRN' ? 'Sila masukkan MRN pesakit.' : 'Sila masukkan nama jadual.');
+      this.errorMessage.set(this.i18n.t(this.mode === 'MRN' ? 'hisfix.shell.enterMrn' : 'hisfix.scheduleVisibility.nameRequired'));
       return;
     }
     this.isSearching.set(true);
@@ -90,7 +92,7 @@ export class ScheduleVisibilityComponent implements OnInit {
       error: (error) => {
         this.hasSearched.set(true);
         this.isSearching.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Carian gagal.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.shell.searchFailed'));
       }
     });
   }
@@ -114,15 +116,15 @@ export class ScheduleVisibilityComponent implements OnInit {
   confirmText(): string {
     const p = this.pending();
     if (!p) {
-      return 'Pilih jadual pada senarai untuk dipaparkan/disembunyikan, atau tekan "Sembunyikan semula semua".';
+      return this.i18n.t('hisfix.scheduleVisibility.confirmNone');
     }
-    return `${p.newHidden ? 'Sembunyikan' : 'Paparkan'} jadual ${p.row.scheduleName || ''} (${p.row.scheduleCode}).`;
+    return this.i18n.t(p.newHidden ? 'hisfix.scheduleVisibility.confirmHide' : 'hisfix.scheduleVisibility.confirmShow', { name: p.row.scheduleName || '', code: p.row.scheduleCode });
   }
 
   apply(): void {
     const p = this.pending();
     if (!p) {
-      this.errorMessage.set('Pilih jadual pada senarai dahulu.');
+      this.errorMessage.set(this.i18n.t('hisfix.scheduleVisibility.selectFirst'));
       return;
     }
     this.isSaving.set(true);
@@ -143,7 +145,7 @@ export class ScheduleVisibilityComponent implements OnInit {
         this.reason = '';
         this.pending.set(null);
         if (result.dryRun) {
-          this.successMessage.set(`DRY RUN: jadual ${p.row.scheduleCode} akan ${p.newHidden ? 'disembunyikan' : 'dipaparkan'} (tidak disimpan).`);
+          this.successMessage.set(this.i18n.t(p.newHidden ? 'hisfix.scheduleVisibility.dryRunHide' : 'hisfix.scheduleVisibility.dryRunShow', { code: p.row.scheduleCode }));
           return;
         }
         // Replace by scheduleCode, which is unique per displayed row; keep the searched MRN and dates.
@@ -151,7 +153,7 @@ export class ScheduleVisibilityComponent implements OnInit {
           r.scheduleCode === result.data.scheduleCode
             ? { ...r, hidden: result.data.hidden, scheduleName: result.data.scheduleName ?? r.scheduleName }
             : r));
-        this.successMessage.set(`Jadual ${p.row.scheduleCode} berjaya ${p.newHidden ? 'disembunyikan' : 'dipaparkan'}.`);
+        this.successMessage.set(this.i18n.t(p.newHidden ? 'hisfix.scheduleVisibility.successHide' : 'hisfix.scheduleVisibility.successShow', { code: p.row.scheduleCode }));
         this.loadOpened();
         this.loadAudit(p.row.patientMrn
           ? `audit?mrn=${encodeURIComponent(p.row.patientMrn)}`
@@ -159,7 +161,7 @@ export class ScheduleVisibilityComponent implements OnInit {
       },
       error: (error) => {
         this.isSaving.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Pembetulan gagal.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.shell.fixFailed'));
       }
     });
   }
@@ -167,11 +169,11 @@ export class ScheduleVisibilityComponent implements OnInit {
   rehideAll(): void {
     const ticket = this.ticketNo.trim();
     if (!ticket) {
-      this.errorMessage.set('Sila masukkan No. Tiket.');
+      this.errorMessage.set(this.i18n.t('hisfix.shell.enterTicketNo'));
       return;
     }
     const count = this.opened().length;
-    if (!window.confirm(`Sembunyikan semula ${count} jadual yang dibuka hari ini?\n\nNo. Tiket: ${ticket}`)) {
+    if (!window.confirm(`${this.i18n.t('hisfix.scheduleVisibility.rehideConfirm', { n: count })}\n\n${this.i18n.t('common.ticketNo')}: ${ticket}`)) {
       return;
     }
     this.isSaving.set(true);
@@ -186,17 +188,17 @@ export class ScheduleVisibilityComponent implements OnInit {
         this.pending.set(null);
         if (result.dryRun) {
           // Nothing persisted: leave the panel and rows as they are.
-          this.successMessage.set(`DRY RUN: ${result.data.length} jadual akan disembunyikan semula (tidak disimpan).`);
+          this.successMessage.set(this.i18n.t('hisfix.scheduleVisibility.rehideDryRun', { n: result.data.length }));
           return;
         }
         const hiddenCodes = result.data.map((o) => o.scheduleCode);
         this.rows.set(this.rows().map((r) => (hiddenCodes.includes(r.scheduleCode) ? { ...r, hidden: true } : r)));
-        this.successMessage.set(`${result.data.length} jadual berjaya disembunyikan semula.`);
+        this.successMessage.set(this.i18n.t('hisfix.scheduleVisibility.rehideSuccess', { n: result.data.length }));
         this.loadOpened();
       },
       error: (error) => {
         this.isSaving.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Sembunyi semula gagal.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.scheduleVisibility.rehideFailed'));
       }
     });
   }

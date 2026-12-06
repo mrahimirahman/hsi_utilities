@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HisFixApiService, HisFixAuditEntry } from '../his-fix-api.service';
 import { HisFixShellComponent } from '../shared/his-fix-shell.component';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 interface BedClassRow {
   admissionId: number;
@@ -27,7 +29,7 @@ const SLUG = 'bed-class';
 @Component({
   selector: 'app-bed-class',
   standalone: true,
-  imports: [CommonModule, FormsModule, HisFixShellComponent],
+  imports: [CommonModule, FormsModule, HisFixShellComponent, TranslatePipe],
   templateUrl: './bed-class.component.html'
 })
 export class BedClassComponent implements OnInit {
@@ -48,19 +50,19 @@ export class BedClassComponent implements OnInit {
   reason = '';
   private searchedMrn = '';
 
-  constructor(private readonly api: HisFixApiService) {}
+  constructor(private readonly api: HisFixApiService, private readonly i18n: I18nService) {}
 
   ngOnInit(): void {
     this.api.lookup<ClassOption[]>(SLUG, 'classes').subscribe({
       next: (list) => this.classes.set(list),
-      error: (error) => this.errorMessage.set(error?.error?.message ?? 'Senarai kelas gagal dimuatkan.')
+      error: (error) => this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.bedClass.classesLoadFailed'))
     });
   }
 
   search(): void {
     const mrn = this.mrn.trim();
     if (!mrn) {
-      this.errorMessage.set('Sila masukkan MRN pesakit.');
+      this.errorMessage.set(this.i18n.t('hisfix.shell.enterMrn'));
       return;
     }
     this.isSearching.set(true);
@@ -82,7 +84,7 @@ export class BedClassComponent implements OnInit {
         this.auditEntries.set([]);
         this.hasSearched.set(true);
         this.isSearching.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Carian gagal.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.shell.searchFailed'));
       }
     });
   }
@@ -116,7 +118,7 @@ export class BedClassComponent implements OnInit {
   confirmText(): string {
     const row = this.selected();
     return row
-      ? `Ubah admission ${row.admissionId} (MRN ${row.patientMrn}, katil ${row.bedCode || '-'}).\nclass_code: ${row.classCode} -> ${this.newClass()}`
+      ? this.i18n.t('hisfix.bedClass.confirm', { id: row.admissionId, mrn: row.patientMrn, bed: row.bedCode || '-', from: row.classCode, to: this.newClass() })
       : '';
   }
 
@@ -143,18 +145,18 @@ export class BedClassComponent implements OnInit {
         this.ticketNo = '';
         this.reason = '';
         if (result.dryRun) {
-          this.successMessage.set(`DRY RUN: class_code ${row.classCode} -> ${value} (tidak disimpan).`);
+          this.successMessage.set(this.i18n.t('hisfix.bedClass.dryRunDone', { from: row.classCode, to: value }));
         } else {
           this.rows.set(this.rows().map((item) => (item.admissionId === result.data.admissionId ? result.data : item)));
           this.selectedId.set(null);
           this.newClass.set('');
-          this.successMessage.set('Kelas katil berjaya dikemas kini.');
+          this.successMessage.set(this.i18n.t('hisfix.bedClass.success'));
           this.loadAudit();
         }
       },
       error: (error) => {
         this.isSaving.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Pembetulan gagal.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.shell.fixFailed'));
       }
     });
   }

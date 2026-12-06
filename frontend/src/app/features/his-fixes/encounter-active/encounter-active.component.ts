@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HisFixApiService, HisFixAuditEntry } from '../his-fix-api.service';
 import { HisFixShellComponent } from '../shared/his-fix-shell.component';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 interface EncounterActiveRow {
   encounterId: number;
@@ -21,7 +23,7 @@ const SLUG = 'encounter-active';
 @Component({
   selector: 'app-encounter-active',
   standalone: true,
-  imports: [CommonModule, FormsModule, HisFixShellComponent],
+  imports: [CommonModule, FormsModule, HisFixShellComponent, TranslatePipe],
   templateUrl: './encounter-active.component.html'
 })
 export class EncounterActiveComponent {
@@ -41,12 +43,12 @@ export class EncounterActiveComponent {
   reason = '';
   private searchedMrn = '';
 
-  constructor(private readonly api: HisFixApiService) {}
+  constructor(private readonly api: HisFixApiService, private readonly i18n: I18nService) {}
 
   search(): void {
     const mrn = this.mrn.trim();
     if (!mrn) {
-      this.errorMessage.set('Sila masukkan MRN pesakit.');
+      this.errorMessage.set(this.i18n.t('hisfix.shell.enterMrn'));
       return;
     }
     this.isSearching.set(true);
@@ -68,7 +70,7 @@ export class EncounterActiveComponent {
         this.auditEntries.set([]);
         this.hasSearched.set(true);
         this.isSearching.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Carian gagal.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.shell.searchFailed'));
       }
     });
   }
@@ -102,7 +104,7 @@ export class EncounterActiveComponent {
   confirmText(): string {
     const row = this.selected();
     return row
-      ? `Ubah encounter ${row.encounterId} (MRN ${this.searchedMrn}).\nencounter_active: ${row.encounterActive} -> ${this.newActive()}`
+      ? this.i18n.t('hisfix.encounterActive.confirm', { id: row.encounterId, mrn: this.searchedMrn, from: row.encounterActive, to: this.newActive() })
       : '';
   }
 
@@ -129,18 +131,18 @@ export class EncounterActiveComponent {
         this.ticketNo = '';
         this.reason = '';
         if (result.dryRun) {
-          this.successMessage.set(`DRY RUN: encounter_active ${row.encounterActive} -> ${value} (tidak disimpan).`);
+          this.successMessage.set(this.i18n.t('hisfix.encounterActive.dryRunDone', { from: row.encounterActive, to: value }));
         } else {
           this.rows.set(this.rows().map((item) => (item.encounterId === result.data.encounterId ? result.data : item)));
           this.selectedId.set(null);
           this.newActive.set(null);
-          this.successMessage.set('Encounter active berjaya dikemas kini.');
+          this.successMessage.set(this.i18n.t('hisfix.encounterActive.success'));
           this.loadAudit();
         }
       },
       error: (error) => {
         this.isSaving.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Pembetulan gagal.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.shell.fixFailed'));
       }
     });
   }

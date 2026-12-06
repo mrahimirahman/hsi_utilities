@@ -1,7 +1,7 @@
 <app-his-fix-shell
-  title="Update Birth Time"
+  [title]="'hisfix.birthTime.title' | t"
   icon="child_care"
-  description="Masa lahir pesakit salah atau kosong dalam rekod persons. Cari MRN, pilih pesakit, kemudian masukkan masa lahir yang betul (HH:mm)."
+  [description]="'hisfix.birthTime.description' | t"
   [busy]="isSaving()"
   [errorMessage]="errorMessage()"
   [successMessage]="successMessage()"
@@ -15,24 +15,24 @@
 
   <div shellSearch class="search-row">
     <label class="field search-field">
-      <span class="field-label">MRN Pesakit</span>
-      <input class="input" type="text" [(ngModel)]="mrn" (keyup.enter)="search()" placeholder="cth. 321155">
+      <span class="field-label">{{ 'hisfix.shell.patientMrn' | t }}</span>
+      <input class="input" type="text" [(ngModel)]="mrn" (keyup.enter)="search()" [placeholder]="'hisfix.shell.mrnPlaceholder' | t">
     </label>
     <button class="btn btn-primary" type="button" (click)="search()" [disabled]="isSearching() || isSaving()">
       <span class="material-symbols-outlined" [class.spin]="isSearching()">{{ isSearching() ? 'progress_activity' : 'search' }}</span>
-      {{ isSearching() ? 'Mencari...' : 'Cari Rekod' }}
+      {{ (isSearching() ? 'common.searching' : 'hisfix.shell.searchRecords') | t }}
     </button>
   </div>
 
   <section shellResults class="card" *ngIf="hasSearched()">
     <div class="card-header">
-      <h2 class="card-title"><span class="step-badge">2</span> Pesakit</h2>
-      <span class="badge badge-neutral" *ngIf="rows().length > 0">{{ rows().length }} rekod dijumpai</span>
+      <h2 class="card-title"><span class="step-badge">2</span> {{ 'common.patient' | t }}</h2>
+      <span class="badge badge-neutral" *ngIf="rows().length > 0">{{ 'hisfix.shell.recordsFound' | t: { n: rows().length } }}</span>
     </div>
 
     <div class="empty-state" *ngIf="!isSearching() && rows().length === 0 && !errorMessage()">
       <span class="material-symbols-outlined">search_off</span>
-      <span>Tiada pesakit dijumpai untuk MRN ini.</span>
+      <span>{{ 'hisfix.birthTime.empty' | t }}</span>
     </div>
 
     <div class="table-wrap" *ngIf="rows().length > 0">
@@ -40,11 +40,11 @@
         <thead>
           <tr>
             <th>MRN</th>
-            <th>Nama</th>
+            <th>{{ 'hisfix.shell.name' | t }}</th>
             <th>Person ID</th>
-            <th>Tarikh Lahir</th>
-            <th>Masa Lahir Semasa</th>
-            <th><span class="sr-only">Tindakan</span></th>
+            <th>{{ 'hisfix.birthTime.birthDate' | t }}</th>
+            <th>{{ 'hisfix.birthTime.currentBirthTime' | t }}</th>
+            <th><span class="sr-only">{{ 'common.actions' | t }}</span></th>
           </tr>
         </thead>
         <tbody>
@@ -53,13 +53,13 @@
             <td>{{ row.personName }}</td>
             <td class="mono">{{ row.personId }}</td>
             <td class="nowrap">{{ row.personBirthdate || '-' }}</td>
-            <td class="mono strong">{{ row.personBirthtime || '(kosong)' }}</td>
+            <td class="mono strong">{{ row.personBirthtime || ('hisfix.shell.empty' | t) }}</td>
             <td>
               <button class="btn btn-sm"
                       [class.btn-primary]="selected()?.patientId === row.patientId"
                       [class.btn-secondary]="selected()?.patientId !== row.patientId"
                       type="button" (click)="select(row)" [disabled]="isSaving()">
-                {{ selected()?.patientId === row.patientId ? 'Dipilih' : 'Pilih' }}
+                {{ (selected()?.patientId === row.patientId ? 'hisfix.shell.selected' : 'hisfix.shell.select') | t }}
               </button>
             </td>
           </tr>
@@ -71,12 +71,12 @@
   <div shellForm *ngIf="selected() as row">
     <dl class="summary-strip">
       <div>
-        <dt class="label-caps">Tarikh Lahir / Masa Semasa</dt>
-        <dd class="mono">{{ row.personBirthdate || '-' }} {{ row.personBirthtime || '(kosong)' }}</dd>
+        <dt class="label-caps">{{ 'hisfix.birthTime.birthDateCurrentTime' | t }}</dt>
+        <dd class="mono">{{ row.personBirthdate || '-' }} {{ row.personBirthtime || ('hisfix.shell.empty' | t) }}</dd>
       </div>
     </dl>
     <label class="field">
-      <span class="field-label">Masa Lahir Baharu</span>
+      <span class="field-label">{{ 'hisfix.birthTime.newBirthTime' | t }}</span>
       <input class="input" type="time" [(ngModel)]="newBirthTime">
     </label>
   </div>

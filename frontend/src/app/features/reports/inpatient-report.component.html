@@ -2,10 +2,10 @@
   <header class="page-header no-print">
     <div class="page-header__text">
       <div class="page-eyebrow">
-        <span class="badge badge-brand">PD103 &middot; Harian</span>
-        <span>HSI Reports</span>
+        <span class="badge badge-brand">PD103 &middot; {{ 'reports.freq.daily' | t }}</span>
+        <span>{{ 'reports.menu.title' | t }}</span>
       </div>
-      <h1 class="page-title">Inpatient Reports</h1>
+      <h1 class="page-title">{{ 'reports.pd103.title' | t }}</h1>
       <p class="page-subtitle">(PD103) Bancian Harian Wad &mdash; Pin. 2/2009</p>
     </div>
   </header>
@@ -14,7 +14,7 @@
     <div class="card-body filter-body">
       <div class="filter-grid">
         <div class="field field-report">
-          <label class="field-label" for="pd103-report">Report</label>
+          <label class="field-label" for="pd103-report">{{ 'reports.pd103.reportLabel' | t }}</label>
           <div class="input-group">
             <span class="material-symbols-outlined">description</span>
             <select id="pd103-report" class="select" [(ngModel)]="selectedReport">
@@ -24,7 +24,7 @@
         </div>
 
         <div class="field">
-          <label class="field-label" for="pd103-ward">Wad</label>
+          <label class="field-label" for="pd103-ward">{{ 'common.ward' | t }}</label>
           <div class="input-group">
             <span class="material-symbols-outlined">bed</span>
             <select id="pd103-ward" class="select" [(ngModel)]="selectedWardCode" (ngModelChange)="onWardChange()">
@@ -35,7 +35,7 @@
 
         <div class="field">
           <label class="field-label" for="pd103-date">
-            <span>Tarikh Mula <span class="required">*</span></span>
+            <span>{{ 'reports.pd103.startDate' | t }} <span class="required">*</span></span>
           </label>
           <input id="pd103-date" class="input" type="date" [(ngModel)]="selectedDate">
         </div>
@@ -45,34 +45,34 @@
         <div class="action-group">
           <button class="btn btn-primary" type="button" (click)="generate()" [disabled]="isLoading() || isSaving()">
             <span class="material-symbols-outlined" [class.spin]="isLoading()">{{ isLoading() ? 'progress_activity' : 'play_arrow' }}</span>
-            {{ isLoading() ? 'Generating...' : 'Jana Laporan' }}
+            {{ (isLoading() ? 'reports.generating' : 'reports.pd103.generate') | t }}
           </button>
           <button class="btn btn-tonal" type="button" (click)="reset()" [disabled]="isSaving()">
             <span class="material-symbols-outlined">restart_alt</span>
-            Set Semula
+            {{ 'common.reset' | t }}
           </button>
           <button class="btn btn-secondary" type="button" (click)="printReport()" [disabled]="reportRows().length === 0 || isEditMode()">
             <span class="material-symbols-outlined">print</span>
-            Cetak (Landskap)
+            {{ 'reports.pd103.printLandscape' | t }}
           </button>
         </div>
 
         <div class="action-group action-group--edit">
           <label class="field ticket-field" *ngIf="isEditMode()">
-            <span class="field-label">No. Tiket <span class="required">*</span></span>
-            <input id="pd103-ticket" class="input mono" type="text" maxlength="50" required [(ngModel)]="ticketNo" [disabled]="isSaving()" placeholder="Wajib sebelum Simpan">
+            <span class="field-label">{{ 'common.ticketNo' | t }} <span class="required">*</span></span>
+            <input id="pd103-ticket" class="input mono" type="text" maxlength="50" required [(ngModel)]="ticketNo" [disabled]="isSaving()" [placeholder]="'reports.pd103.ticketPlaceholder' | t">
           </label>
           <button class="btn btn-accent" type="button" (click)="startEdit()" *ngIf="canEditReport()" [disabled]="reportRows().length === 0 || isEditMode() || isSaving()">
             <span class="material-symbols-outlined">edit_square</span>
-            Mod Kemaskini (Admin)
+            {{ 'reports.pd103.editMode' | t }}
           </button>
           <button class="btn btn-danger-soft" type="button" (click)="cancelEdit()" *ngIf="isEditMode()" [disabled]="isSaving()">
             <span class="material-symbols-outlined">close</span>
-            Batal
+            {{ 'common.cancel' | t }}
           </button>
           <button class="btn btn-primary" type="button" (click)="saveEdit()" *ngIf="isEditMode()" [disabled]="isSaving()">
             <span class="material-symbols-outlined" [class.spin]="isSaving()">{{ isSaving() ? 'progress_activity' : 'save' }}</span>
-            {{ isSaving() ? 'Saving...' : 'Simpan' }}
+            {{ (isSaving() ? 'common.saving' : 'common.save') | t }}
           </button>
         </div>
       </div>
@@ -93,14 +93,14 @@
       <div class="report-card__heading">
         <span class="icon-tile"><span class="material-symbols-outlined">table_view</span></span>
         <div>
-          <h2 class="card-title">Butir-Butir Banci</h2>
+          <h2 class="card-title">{{ 'reports.pd103.censusDetails' | t }}</h2>
           <p class="card-subtitle">
-            Wad: {{ generatedWardName || '-' }} &nbsp;|&nbsp; Tarikh: <span class="tnum">{{ generatedDate | date:'dd/MM/yyyy' }}</span>
+            {{ 'common.ward' | t }}: {{ generatedWardName || '-' }} &nbsp;|&nbsp; {{ 'common.date' | t }}: <span class="tnum">{{ generatedDate | date:'dd/MM/yyyy' }}</span>
           </p>
         </div>
       </div>
-      <span class="badge badge-ready badge-dot" *ngIf="isEditMode()">Mod Kemaskini Aktif</span>
-      <span class="badge badge-neutral" *ngIf="!isEditMode() && reportRows().length > 0">{{ disciplines().length }} Disiplin</span>
+      <span class="badge badge-ready badge-dot" *ngIf="isEditMode()">{{ 'reports.pd103.editModeActive' | t }}</span>
+      <span class="badge badge-neutral" *ngIf="!isEditMode() && reportRows().length > 0">{{ 'reports.pd103.disciplineCount' | t: { n: disciplines().length } }}</span>
     </div>
 
     <div class="report-scroll table-wrap">
@@ -156,7 +156,7 @@
                     class="metric-input"
                     type="number"
                     min="0"
-                    [attr.aria-label]="(row.item || '') + ' ' + (row.detail || '') + ' - ' + (visibleDisciplines()[i].name || '') + ' Lelaki'"
+                    [attr.aria-label]="(row.item || '') + ' ' + (row.detail || '') + ' - ' + (visibleDisciplines()[i].name || '') + ' ' + ('reports.male' | t)"
                     [ngModel]="metric.male"
                     (ngModelChange)="updateMetric(rowIndex, i, 'male', $event)">
                   <ng-container *ngIf="!editableCell(row, visibleDisciplines()[i])">{{ metricDisplayValue(metric, visibleDisciplines()[i], 'male') }}</ng-container>
@@ -167,7 +167,7 @@
                     class="metric-input"
                     type="number"
                     min="0"
-                    [attr.aria-label]="(row.item || '') + ' ' + (row.detail || '') + ' - ' + (visibleDisciplines()[i].name || '') + ' Perempuan'"
+                    [attr.aria-label]="(row.item || '') + ' ' + (row.detail || '') + ' - ' + (visibleDisciplines()[i].name || '') + ' ' + ('reports.female' | t)"
                     [ngModel]="metric.female"
                     (ngModelChange)="updateMetric(rowIndex, i, 'female', $event)">
                   <ng-container *ngIf="!editableCell(row, visibleDisciplines()[i])">{{ metricDisplayValue(metric, visibleDisciplines()[i], 'female') }}</ng-container>
@@ -179,7 +179,7 @@
 
         <div class="empty-state no-print" *ngIf="!isLoading() && reportRows().length === 0 && !errorMessage()">
           <span class="material-symbols-outlined">inbox</span>
-          <span>No report data available for the selected ward and date.</span>
+          <span>{{ 'reports.pd103.empty' | t }}</span>
         </div>
       </div>
     </div>

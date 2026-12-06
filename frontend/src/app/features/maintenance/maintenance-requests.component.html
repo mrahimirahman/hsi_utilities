@@ -1,8 +1,8 @@
 <section class="card requests-page">
   <div class="page-header">
     <div>
-      <h2>Utilities Request Queue</h2>
-      <p>Operational list for hospital screening, repairs, and follow-up tasks.</p>
+      <h2>{{ 'maintenance.title' | t }}</h2>
+      <p>{{ 'maintenance.subtitle' | t }}</p>
     </div>
   </div>
 
@@ -17,10 +17,10 @@
       </div>
 
       <div class="request-meta">
-        <span><strong>Location:</strong> {{ request.location }}</span>
-        <span><strong>Status:</strong> {{ request.status }}</span>
-        <span><strong>Assigned:</strong> {{ request.assignedTeam }}</span>
-        <span><strong>Date:</strong> {{ request.requestDate | date:'medium' }}</span>
+        <span><strong>{{ 'maintenance.location' | t }}:</strong> {{ request.location }}</span>
+        <span><strong>{{ 'common.status' | t }}:</strong> {{ request.status }}</span>
+        <span><strong>{{ 'maintenance.assigned' | t }}:</strong> {{ request.assignedTeam }}</span>
+        <span><strong>{{ 'common.date' | t }}:</strong> {{ formatDate(request.requestDate) }}</span>
       </div>
     </article>
   </div>

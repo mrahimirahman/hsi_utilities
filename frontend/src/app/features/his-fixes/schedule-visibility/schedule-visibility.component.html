@@ -1,8 +1,8 @@
 <app-his-fix-shell
-  title="Show/Hide Schedule"
+  [title]="'hisfix.scheduleVisibility.title' | t"
   icon="visibility"
-  auditSubtitle="Sejarah pembetulan untuk jadual ini"
-  description="Jadual asal pesakit tersembunyi sehingga temujanji tidak dapat dibuka. Cari melalui MRN atau nama jadual, paparkan jadual itu, dan sembunyikan semula pada hujung hari (app_resources tidak diubah)."
+  [auditSubtitle]="'hisfix.scheduleVisibility.auditSubtitle' | t"
+  [description]="'hisfix.scheduleVisibility.description' | t"
   [busy]="isSaving()"
   [errorMessage]="errorMessage()"
   [successMessage]="successMessage()"
@@ -17,48 +17,48 @@
   <div shellSearch>
     <div class="search-row">
       <label class="field">
-        <span class="field-label">Cari mengikut</span>
+        <span class="field-label">{{ 'hisfix.scheduleVisibility.searchBy' | t }}</span>
         <select class="input" [ngModel]="mode" (ngModelChange)="setMode($event)" [disabled]="isSearching() || isSaving()">
-          <option value="MRN">MRN pesakit</option>
-          <option value="NAME">Nama jadual</option>
+          <option value="MRN">{{ 'hisfix.scheduleVisibility.modeMrn' | t }}</option>
+          <option value="NAME">{{ 'hisfix.scheduleVisibility.modeName' | t }}</option>
         </select>
       </label>
       <label class="field" *ngIf="mode === 'MRN'">
-        <span class="field-label">MRN</span>
-        <input class="input mono" type="text" [(ngModel)]="mrn" (ngModelChange)="onInputChange()" (keyup.enter)="search()" placeholder="cth. HSI000123">
+        <span class="field-label">{{ 'common.mrn' | t }}</span>
+        <input class="input mono" type="text" [(ngModel)]="mrn" (ngModelChange)="onInputChange()" (keyup.enter)="search()" [placeholder]="'hisfix.scheduleVisibility.mrnPlaceholder' | t">
       </label>
       <label class="field" *ngIf="mode === 'NAME'">
-        <span class="field-label">Nama jadual</span>
-        <input class="input" type="text" [(ngModel)]="name" (ngModelChange)="onInputChange()" (keyup.enter)="search()" placeholder="cth. Klinik Pakar Mata">
+        <span class="field-label">{{ 'hisfix.scheduleVisibility.modeName' | t }}</span>
+        <input class="input" type="text" [(ngModel)]="name" (ngModelChange)="onInputChange()" (keyup.enter)="search()" [placeholder]="'hisfix.scheduleVisibility.namePlaceholder' | t">
       </label>
       <button class="btn btn-primary" type="button" (click)="search()" [disabled]="isSearching() || isSaving()">
         <span class="material-symbols-outlined" [class.spin]="isSearching()">{{ isSearching() ? 'progress_activity' : 'search' }}</span>
-        {{ isSearching() ? 'Mencari...' : 'Cari Jadual' }}
+        {{ (isSearching() ? 'common.searching' : 'hisfix.scheduleVisibility.searchButton') | t }}
       </button>
     </div>
   </div>
 
   <section shellResults class="card" *ngIf="hasSearched()">
     <div class="card-header">
-      <h2 class="card-title"><span class="step-badge">2</span> Jadual</h2>
-      <span class="badge badge-neutral" *ngIf="rows().length > 0">{{ rows().length }} jadual</span>
+      <h2 class="card-title"><span class="step-badge">2</span> {{ 'hisfix.scheduleVisibility.resultsTitle' | t }}</h2>
+      <span class="badge badge-neutral" *ngIf="rows().length > 0">{{ 'hisfix.scheduleVisibility.scheduleCount' | t: { n: rows().length } }}</span>
     </div>
 
     <div class="empty-state" *ngIf="!isSearching() && rows().length === 0 && !errorMessage()">
       <span class="material-symbols-outlined">search_off</span>
-      <span>Tiada jadual dijumpai.</span>
+      <span>{{ 'hisfix.scheduleVisibility.empty' | t }}</span>
     </div>
 
     <div class="table-wrap" *ngIf="rows().length > 0">
       <table class="data-table">
         <thead>
           <tr>
-            <th>Kod</th>
-            <th>Nama Jadual</th>
-            <th>Status</th>
-            <th *ngIf="mode === 'MRN'">MRN</th>
-            <th *ngIf="mode === 'MRN'">Tarikh Temujanji</th>
-            <th>Tindakan</th>
+            <th>{{ 'hisfix.scheduleVisibility.colCode' | t }}</th>
+            <th>{{ 'hisfix.scheduleVisibility.colName' | t }}</th>
+            <th>{{ 'common.status' | t }}</th>
+            <th *ngIf="mode === 'MRN'">{{ 'common.mrn' | t }}</th>
+            <th *ngIf="mode === 'MRN'">{{ 'hisfix.scheduleVisibility.colAppointmentDate' | t }}</th>
+            <th>{{ 'common.actions' | t }}</th>
           </tr>
         </thead>
         <tbody>
@@ -66,14 +66,14 @@
             <td class="mono">{{ row.scheduleCode }}</td>
             <td>{{ row.scheduleName || '-' }}</td>
             <td>
-              <span class="badge" [class.badge-neutral]="!row.hidden">{{ row.hidden ? 'Tersembunyi' : 'Dipaparkan' }}</span>
+              <span class="badge" [class.badge-neutral]="!row.hidden">{{ (row.hidden ? 'hisfix.scheduleVisibility.statusHidden' : 'hisfix.scheduleVisibility.statusShown') | t }}</span>
             </td>
             <td class="mono" *ngIf="mode === 'MRN'">{{ row.patientMrn || '-' }}</td>
             <td class="mono" *ngIf="mode === 'MRN'">{{ row.reservationDates || '-' }}</td>
             <td>
               <button class="btn" type="button" (click)="choose(row)" [disabled]="isSaving()">
                 <span class="material-symbols-outlined">{{ row.hidden ? 'visibility' : 'visibility_off' }}</span>
-                {{ row.hidden ? 'Paparkan' : 'Sembunyikan' }}
+                {{ (row.hidden ? 'hisfix.scheduleVisibility.show' : 'hisfix.scheduleVisibility.hide') | t }}
               </button>
             </td>
           </tr>
@@ -84,23 +84,23 @@
 
   <section shellResults class="card">
     <div class="card-header">
-      <h2 class="card-title"><span class="material-symbols-outlined icon-sm">event_available</span> Dibuka hari ini</h2>
-      <span class="badge badge-neutral">{{ opened().length }} jadual</span>
+      <h2 class="card-title"><span class="material-symbols-outlined icon-sm">event_available</span> {{ 'hisfix.scheduleVisibility.openedToday' | t }}</h2>
+      <span class="badge badge-neutral">{{ 'hisfix.scheduleVisibility.scheduleCount' | t: { n: opened().length } }}</span>
     </div>
 
     <div class="empty-state" *ngIf="opened().length === 0">
       <span class="material-symbols-outlined">check_circle</span>
-      <span>Tiada jadual yang dibuka hari ini.</span>
+      <span>{{ 'hisfix.scheduleVisibility.openedEmpty' | t }}</span>
     </div>
 
     <div class="table-wrap" *ngIf="opened().length > 0">
       <table class="data-table">
         <thead>
           <tr>
-            <th>Kod</th>
-            <th>Nama Jadual</th>
-            <th>Dibuka oleh</th>
-            <th>Masa</th>
+            <th>{{ 'hisfix.scheduleVisibility.colCode' | t }}</th>
+            <th>{{ 'hisfix.scheduleVisibility.colName' | t }}</th>
+            <th>{{ 'hisfix.scheduleVisibility.colOpenedBy' | t }}</th>
+            <th>{{ 'common.time' | t }}</th>
           </tr>
         </thead>
         <tbody>
@@ -117,12 +117,12 @@
     <div class="card-footer" *ngIf="opened().length > 0">
       <span class="with-icon">
         <span class="material-symbols-outlined icon-sm">info</span>
-        Isi No. Tiket pada bahagian Sahkan Pembetulan di bawah sebelum menekan butang ini.
+        {{ 'hisfix.scheduleVisibility.rehideHint' | t }}
       </span>
       <div class="footer-actions">
         <button class="btn btn-primary" type="button" (click)="rehideAll()" [disabled]="isSaving()">
           <span class="material-symbols-outlined">visibility_off</span>
-          Sembunyikan semula semua
+          {{ 'hisfix.scheduleVisibility.rehideAll' | t }}
         </button>
       </div>
     </div>
@@ -131,11 +131,11 @@
   <div shellForm>
     <dl class="summary-strip">
       <div>
-        <dt class="label-caps">Perubahan</dt>
+        <dt class="label-caps">{{ 'hisfix.scheduleVisibility.changesLabel' | t }}</dt>
         <dd class="mono" *ngIf="pending() as p">
-          {{ p.row.scheduleCode }}: {{ p.row.hidden ? 'Tersembunyi' : 'Dipaparkan' }} &rarr; {{ p.newHidden ? 'Tersembunyi' : 'Dipaparkan' }}
+          {{ p.row.scheduleCode }}: {{ (p.row.hidden ? 'hisfix.scheduleVisibility.statusHidden' : 'hisfix.scheduleVisibility.statusShown') | t }} &rarr; {{ (p.newHidden ? 'hisfix.scheduleVisibility.statusHidden' : 'hisfix.scheduleVisibility.statusShown') | t }}
         </dd>
-        <dd *ngIf="!pending()">Tiada jadual dipilih. Gunakan butang pada senarai, atau "Sembunyikan semula semua".</dd>
+        <dd *ngIf="!pending()">{{ 'hisfix.scheduleVisibility.noneSelected' | t }}</dd>
       </div>
     </dl>
   </div>

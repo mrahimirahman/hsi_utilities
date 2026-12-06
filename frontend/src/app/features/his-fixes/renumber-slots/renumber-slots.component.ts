@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HisFixApiService, HisFixAuditEntry } from '../his-fix-api.service';
 import { HisFixShellComponent } from '../shared/his-fix-shell.component';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 interface SlotRow {
   reserveId: number;
@@ -35,7 +37,7 @@ const SLUG = 'renumber-slots';
 @Component({
   selector: 'app-renumber-slots',
   standalone: true,
-  imports: [CommonModule, FormsModule, HisFixShellComponent],
+  imports: [CommonModule, FormsModule, HisFixShellComponent, TranslatePipe],
   templateUrl: './renumber-slots.component.html'
 })
 export class RenumberSlotsComponent implements OnInit {
@@ -59,12 +61,12 @@ export class RenumberSlotsComponent implements OnInit {
   // Selection the displayed rows/plan belong to; apply always uses this, not the live form fields.
   private searched: { resourceCode: string; date: string; scheduleCode: string } | null = null;
 
-  constructor(private readonly api: HisFixApiService) {}
+  constructor(private readonly api: HisFixApiService, private readonly i18n: I18nService) {}
 
   ngOnInit(): void {
     this.api.lookup<Option[]>(SLUG, 'schedules').subscribe({
       next: (list) => this.schedules.set(list),
-      error: (error) => this.errorMessage.set(error?.error?.message ?? 'Senarai jadual gagal dimuatkan.')
+      error: (error) => this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.renumberSlots.schedulesLoadFailed'))
     });
   }
 
@@ -78,7 +80,7 @@ export class RenumberSlotsComponent implements OnInit {
     }
     this.api.lookup<Option[]>(SLUG, `resources?scheduleCode=${encodeURIComponent(code)}`).subscribe({
       next: (list) => this.resources.set(list),
-      error: (error) => this.errorMessage.set(error?.error?.message ?? 'Senarai sumber gagal dimuatkan.')
+      error: (error) => this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.renumberSlots.resourcesLoadFailed'))
     });
   }
 
@@ -88,7 +90,7 @@ export class RenumberSlotsComponent implements OnInit {
 
   search(): void {
     if (!this.scheduleCode || !this.resourceCode || !this.date) {
-      this.errorMessage.set('Sila pilih jadual, sumber dan tarikh.');
+      this.errorMessage.set(this.i18n.t('hisfix.renumberSlots.selectionRequired'));
       return;
     }
     const selection = { resourceCode: this.resourceCode, date: this.date, scheduleCode: this.scheduleCode };
@@ -106,7 +108,7 @@ export class RenumberSlotsComponent implements OnInit {
       error: (error) => {
         this.hasSearched.set(true);
         this.isSearching.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Carian gagal.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.shell.searchFailed'));
       }
     });
   }
@@ -122,7 +124,7 @@ export class RenumberSlotsComponent implements OnInit {
   confirmText(): string {
     const s = this.searched;
     return s
-      ? `Susun semula ${this.changes().length} slot (sumber ${s.resourceCode}, ${s.date}, jadual ${s.scheduleCode}).`
+      ? this.i18n.t('hisfix.renumberSlots.confirm', { n: this.changes().length, resource: s.resourceCode, date: s.date, schedule: s.scheduleCode })
       : '';
   }
 
@@ -149,17 +151,17 @@ export class RenumberSlotsComponent implements OnInit {
         this.ticketNo = '';
         this.reason = '';
         if (result.dryRun) {
-          this.successMessage.set(`DRY RUN: ${count} slot akan disusun semula (tidak disimpan).`);
+          this.successMessage.set(this.i18n.t('hisfix.renumberSlots.dryRunDone', { n: count }));
         } else {
           this.rows.set(result.data.rows);
           this.changes.set(result.data.changes);
-          this.successMessage.set(`${count} slot berjaya disusun semula.`);
+          this.successMessage.set(this.i18n.t('hisfix.renumberSlots.success', { n: count }));
           this.loadAudit();
         }
       },
       error: (error) => {
         this.isSaving.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Pembetulan gagal.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.shell.fixFailed'));
       }
     });
   }

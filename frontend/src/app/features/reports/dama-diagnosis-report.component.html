@@ -4,22 +4,20 @@
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <span>HSI</span>
         <span class="material-symbols-outlined icon-sm">chevron_right</span>
-        <span>HSI Reports</span>
+        <span>{{ 'reports.menu.title' | t }}</span>
         <span class="material-symbols-outlined icon-sm">chevron_right</span>
-        <span class="current">Data Diagnosis DAMA Bulanan</span>
+        <span class="current">{{ 'reports.dama.title' | t }}</span>
       </nav>
       <div class="dama-title-row">
         <span class="icon-tile"><span class="material-symbols-outlined">exit_to_app</span></span>
-        <h1 class="page-title">Data Diagnosis DAMA Bulanan</h1>
+        <h1 class="page-title">{{ 'reports.dama.title' | t }}</h1>
       </div>
-      <p class="page-subtitle">
-        Pilih tempoh tarikh untuk semakan kes discaj jenis <strong>Discharge Against Medical Advise (DAMA)</strong>, kemudian export terus ke Excel.
-      </p>
+      <p class="page-subtitle" [innerHTML]="'reports.dama.subtitle' | t"></p>
     </div>
     <div class="page-actions no-print">
       <button class="btn btn-secondary" type="button" (click)="downloadExcel()" [disabled]="isLoading() || isDownloading()">
         <span class="material-symbols-outlined" [class.spin]="isDownloading()">{{ isDownloading() ? 'progress_activity' : 'table_view' }}</span>
-        {{ isDownloading() ? 'Downloading...' : 'Generate Excel' }}
+        {{ (isDownloading() ? 'reports.dama.downloading' : 'reports.dama.generateExcel') | t }}
       </button>
     </div>
   </header>
@@ -28,12 +26,12 @@
     <div class="card-header">
       <h2 class="card-title">
         <span class="material-symbols-outlined">tune</span>
-        Parameter Tapisan Rekod
+        {{ 'reports.dama.filterTitle' | t }}
       </h2>
     </div>
     <div class="card-body dama-filters">
       <label class="field">
-        <span class="field-label">From Date</span>
+        <span class="field-label">{{ 'reports.dama.fromDate' | t }}</span>
         <span class="input-group">
           <span class="material-symbols-outlined">calendar_today</span>
           <input class="input" type="date" [(ngModel)]="fromDate">
@@ -41,7 +39,7 @@
       </label>
 
       <label class="field">
-        <span class="field-label">To Date</span>
+        <span class="field-label">{{ 'reports.dama.toDate' | t }}</span>
         <span class="input-group">
           <span class="material-symbols-outlined">event</span>
           <input class="input" type="date" [(ngModel)]="toDate">
@@ -51,11 +49,11 @@
       <div class="dama-actions">
         <button class="btn btn-ghost" type="button" (click)="reset()" [disabled]="isLoading() || isDownloading()">
           <span class="material-symbols-outlined">restart_alt</span>
-          Reset
+          {{ 'common.reset' | t }}
         </button>
         <button class="btn btn-primary" type="button" (click)="generate()" [disabled]="isLoading() || isDownloading()">
           <span class="material-symbols-outlined" [class.spin]="isLoading()">{{ isLoading() ? 'progress_activity' : 'sync' }}</span>
-          {{ isLoading() ? 'Generating...' : 'Generate' }}
+          {{ (isLoading() ? 'reports.generating' : 'reports.dama.generate') | t }}
         </button>
       </div>
     </div>
@@ -74,35 +72,35 @@
     <article class="stat-card">
       <div class="stat-card__top">
         <div>
-          <span class="label-caps">Total Rekod</span>
-          <div class="stat-value">{{ report.totalRecords }} <span class="stat-unit">Kes</span></div>
+          <span class="label-caps">{{ 'reports.dama.totalRecords' | t }}</span>
+          <div class="stat-value">{{ report.totalRecords }} <span class="stat-unit">{{ 'reports.dama.casesUnit' | t }}</span></div>
         </div>
         <span class="icon-tile"><span class="material-symbols-outlined">person_remove</span></span>
       </div>
-      <span class="stat-meta">Kes discaj DAMA dalam tempoh dipilih</span>
+      <span class="stat-meta">{{ 'reports.dama.totalMeta' | t }}</span>
     </article>
 
     <article class="stat-card">
       <div class="stat-card__top">
         <div class="dama-min0">
-          <span class="label-caps">Wad Tertinggi</span>
+          <span class="label-caps">{{ 'reports.dama.topWard' | t }}</span>
           <div class="stat-value dama-ellipsis" [title]="topWard()?.label ?? ''">{{ topWard()?.label ?? '—' }}</div>
         </div>
         <span class="icon-tile"><span class="material-symbols-outlined">bed</span></span>
       </div>
-      <span class="stat-meta tnum" *ngIf="topWard() as ward">{{ ward.count }} kes ({{ ward.percent }}%)</span>
-      <span class="stat-meta" *ngIf="!topWard()">Tiada data</span>
+      <span class="stat-meta tnum" *ngIf="topWard() as ward">{{ 'reports.dama.casesPercentParen' | t: { n: ward.count, p: ward.percent } }}</span>
+      <span class="stat-meta" *ngIf="!topWard()">{{ 'common.noData' | t }}</span>
     </article>
 
     <article class="stat-card">
       <div class="stat-card__top">
         <div>
-          <span class="label-caps">Tempoh</span>
+          <span class="label-caps">{{ 'reports.dama.period' | t }}</span>
           <div class="stat-value dama-period tnum">{{ report.fromDate }} <span class="muted">→</span> {{ report.toDate }}</div>
         </div>
         <span class="icon-tile"><span class="material-symbols-outlined">date_range</span></span>
       </div>
-      <span class="stat-meta">From – To</span>
+      <span class="stat-meta">{{ 'reports.dama.fromTo' | t }}</span>
     </article>
   </section>
 
@@ -112,16 +110,16 @@
         <div>
           <h2 class="card-title">
             <span class="material-symbols-outlined">bar_chart</span>
-            Diagnosis Paling Kerap
+            {{ 'reports.dama.topDiagnoses' | t }}
           </h2>
-          <p class="card-subtitle">Dikira daripada {{ previewRows().length }} rekod yang dipaparkan.</p>
+          <p class="card-subtitle">{{ 'reports.dama.topDiagnosesMeta' | t: { n: previewRows().length } }}</p>
         </div>
       </div>
       <ol class="card-body dama-bars">
         <li *ngFor="let item of topDiagnoses()">
           <div class="dama-bar-label">
             <span class="dama-ellipsis" [title]="item.label">{{ item.label }}</span>
-            <span class="tnum muted">{{ item.count }} kes · {{ item.percent }}%</span>
+            <span class="tnum muted">{{ 'reports.dama.casesPercentDot' | t: { n: item.count, p: item.percent } }}</span>
           </div>
           <div class="dama-bar-track"><div class="dama-bar-fill" [style.width.%]="item.percent"></div></div>
         </li>
@@ -133,9 +131,9 @@
         <div>
           <h2 class="card-title">
             <span class="material-symbols-outlined">apartment</span>
-            Taburan Mengikut Wad
+            {{ 'reports.dama.byWard' | t }}
           </h2>
-          <p class="card-subtitle">Wad discaj bagi kes DAMA.</p>
+          <p class="card-subtitle">{{ 'reports.dama.byWardMeta' | t }}</p>
         </div>
       </div>
       <ul class="card-body dama-wards">
@@ -155,21 +153,21 @@
       <div>
         <h2 class="card-title">
           <span class="material-symbols-outlined">list_alt</span>
-          Preview Rekod
-          <span class="badge badge-brand tnum" *ngIf="reportData() as report">{{ report.totalRecords }} rekod</span>
+          {{ 'reports.dama.preview' | t }}
+          <span class="badge badge-brand tnum" *ngIf="reportData() as report">{{ 'reports.dama.recordCount' | t: { n: report.totalRecords } }}</span>
         </h2>
-        <p class="card-subtitle">Preview ini tunjuk kolum penting. Fail Excel akan mengandungi kolum penuh seperti query asal.</p>
+        <p class="card-subtitle">{{ 'reports.dama.previewMeta' | t }}</p>
       </div>
     </div>
 
     <div class="empty-state" *ngIf="isLoading() && previewRows().length === 0">
       <span class="material-symbols-outlined spin">progress_activity</span>
-      <span>Generating...</span>
+      <span>{{ 'reports.generating' | t }}</span>
     </div>
 
     <div class="empty-state" *ngIf="!isLoading() && previewRows().length === 0 && !errorMessage()">
       <span class="material-symbols-outlined">inbox</span>
-      <span>Tiada rekod dijumpai untuk tempoh dipilih.</span>
+      <span>{{ 'reports.dama.empty' | t }}</span>
     </div>
 
     <ng-container *ngIf="previewRows().length > 0">
@@ -178,18 +176,18 @@
           <thead>
             <tr>
               <th class="num">#</th>
-              <th>MRN</th>
-              <th>Register</th>
-              <th>Nama</th>
-              <th>Diagnosis</th>
-              <th>Jenis Discaj</th>
-              <th>Wad Discaj</th>
-              <th>Admission</th>
-              <th>Discharge</th>
-              <th>IC Baru</th>
-              <th class="num">Umur</th>
-              <th>Bandar</th>
-              <th>Negeri</th>
+              <th>{{ 'common.mrn' | t }}</th>
+              <th>{{ 'reports.dama.col.register' | t }}</th>
+              <th>{{ 'reports.dama.col.name' | t }}</th>
+              <th>{{ 'reports.dama.col.diagnosis' | t }}</th>
+              <th>{{ 'reports.dama.col.dischargeType' | t }}</th>
+              <th>{{ 'reports.dama.col.dischargeWard' | t }}</th>
+              <th>{{ 'reports.dama.col.admission' | t }}</th>
+              <th>{{ 'reports.dama.col.discharge' | t }}</th>
+              <th>{{ 'reports.dama.col.newIc' | t }}</th>
+              <th class="num">{{ 'reports.dama.col.age' | t }}</th>
+              <th>{{ 'reports.dama.col.city' | t }}</th>
+              <th>{{ 'reports.dama.col.state' | t }}</th>
             </tr>
           </thead>
           <tbody>
@@ -224,15 +222,15 @@
             <span class="tnum" *ngIf="row.personAge">{{ row.personAge }}</span>
           </div>
           <div class="dama-card__diag">
-            <span class="label-caps">Diagnosis</span>
+            <span class="label-caps">{{ 'reports.dama.col.diagnosis' | t }}</span>
             <span>{{ row.diagnosisClinical || '—' }}</span>
           </div>
           <dl class="dama-card__grid">
-            <div><dt class="label-caps">Admission</dt><dd class="tnum">{{ row.admissionDate }}</dd></div>
-            <div><dt class="label-caps">Discharge</dt><dd class="tnum">{{ row.dischargeDate }}</dd></div>
-            <div><dt class="label-caps">Register</dt><dd class="mono">{{ row.personRegister }}</dd></div>
-            <div><dt class="label-caps">IC Baru</dt><dd class="mono">{{ row.personNewIc }}</dd></div>
-            <div class="dama-card__wide"><dt class="label-caps">Bandar / Negeri</dt><dd>{{ row.personCurCity }}<span *ngIf="row.personCurCity && row.personCurState">, </span>{{ row.personCurState }}</dd></div>
+            <div><dt class="label-caps">{{ 'reports.dama.col.admission' | t }}</dt><dd class="tnum">{{ row.admissionDate }}</dd></div>
+            <div><dt class="label-caps">{{ 'reports.dama.col.discharge' | t }}</dt><dd class="tnum">{{ row.dischargeDate }}</dd></div>
+            <div><dt class="label-caps">{{ 'reports.dama.col.register' | t }}</dt><dd class="mono">{{ row.personRegister }}</dd></div>
+            <div><dt class="label-caps">{{ 'reports.dama.col.newIc' | t }}</dt><dd class="mono">{{ row.personNewIc }}</dd></div>
+            <div class="dama-card__wide"><dt class="label-caps">{{ 'reports.dama.col.cityState' | t }}</dt><dd>{{ row.personCurCity }}<span *ngIf="row.personCurCity && row.personCurState">, </span>{{ row.personCurState }}</dd></div>
           </dl>
         </li>
       </ul>

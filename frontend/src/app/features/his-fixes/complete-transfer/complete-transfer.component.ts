@@ -1,6 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { HisFixApiService, HisFixAuditEntry } from '../his-fix-api.service';
 import { HisFixShellComponent } from '../shared/his-fix-shell.component';
 
@@ -24,7 +26,7 @@ const SLUG = 'complete-transfer';
 @Component({
   selector: 'app-complete-transfer',
   standalone: true,
-  imports: [CommonModule, FormsModule, HisFixShellComponent],
+  imports: [CommonModule, FormsModule, HisFixShellComponent, TranslatePipe],
   templateUrl: './complete-transfer.component.html'
 })
 export class CompleteTransferComponent {
@@ -43,12 +45,12 @@ export class CompleteTransferComponent {
   reason = '';
   private searchedMrn = '';
 
-  constructor(private readonly api: HisFixApiService) {}
+  constructor(private readonly api: HisFixApiService, private readonly i18n: I18nService) {}
 
   search(): void {
     const mrn = this.mrn.trim();
     if (!mrn) {
-      this.errorMessage.set('Sila masukkan MRN pesakit.');
+      this.errorMessage.set(this.i18n.t('hisfix.shell.enterMrn'));
       return;
     }
     this.isSearching.set(true);
@@ -69,7 +71,7 @@ export class CompleteTransferComponent {
         this.auditEntries.set([]);
         this.hasSearched.set(true);
         this.isSearching.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Carian gagal.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.shell.searchFailed'));
       }
     });
   }
@@ -86,7 +88,13 @@ export class CompleteTransferComponent {
   confirmText(): string {
     const row = this.selected();
     return row
-      ? `Sahkan pemindahan ${row.patientMrn}: ${row.wardSource ?? '-'} -> ${row.wardDestination ?? '-'} (transfer ${row.transferId}).\ntransfer_confirmed: ${row.transferConfirmed} -> 1`
+      ? this.i18n.t('hisfix.completeTransfer.confirm', {
+          mrn: row.patientMrn,
+          from: row.wardSource ?? '-',
+          to: row.wardDestination ?? '-',
+          id: row.transferId,
+          old: row.transferConfirmed
+        })
       : '';
   }
 
@@ -111,17 +119,17 @@ export class CompleteTransferComponent {
         this.reason = '';
         if (result.dryRun) {
           // Nothing was saved: keep the row pending and show what the value would become.
-          this.successMessage.set(`DRY RUN: transfer_confirmed ${row.transferConfirmed} -> ${result.data.transferConfirmed} (tidak disimpan).`);
+          this.successMessage.set(this.i18n.t('hisfix.completeTransfer.dryRunResult', { old: row.transferConfirmed, value: result.data.transferConfirmed }));
         } else {
           this.rows.set(this.rows().filter((item) => item.transferId !== row.transferId));
           this.selected.set(null);
-          this.successMessage.set('Pemindahan berjaya disahkan.');
+          this.successMessage.set(this.i18n.t('hisfix.completeTransfer.success'));
           this.loadAudit();
         }
       },
       error: (error) => {
         this.isSaving.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Pembetulan gagal.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('hisfix.shell.fixFailed'));
       }
     });
   }

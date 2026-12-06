@@ -5,6 +5,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { API_BASE_URL } from '../../core/api.config';
 import { AuthService } from '../../core/auth.service';
 import { ActivatedRoute } from '@angular/router';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 interface WardOption {
   code: string;
@@ -58,7 +60,7 @@ interface InpatientReportUpdateRequest {
 @Component({
   selector: 'app-inpatient-report',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe],
+  imports: [CommonModule, FormsModule, DatePipe, TranslatePipe],
   templateUrl: './inpatient-report.component.html',
   styleUrl: './inpatient-report.component.css'
 })
@@ -84,7 +86,8 @@ export class InpatientReportComponent implements OnInit {
   constructor(
     private readonly http: HttpClient,
     public readonly authService: AuthService,
-    private readonly route: ActivatedRoute
+    private readonly route: ActivatedRoute,
+    private readonly i18n: I18nService
   ) {}
 
   ngOnInit(): void {
@@ -107,7 +110,7 @@ export class InpatientReportComponent implements OnInit {
       error: (httpError: any) => {
         const message = typeof httpError?.error === 'string'
           ? httpError.error
-          : (httpError?.error?.message ?? ('Unable to load ward list. HTTP ' + (httpError?.status ?? 'unknown')));
+          : (httpError?.error?.message ?? this.i18n.t('reports.pd103.wardListError', { status: httpError?.status ?? this.i18n.t('reports.pd103.httpUnknown') }));
         this.errorMessage.set(message);
         this.wards.set([]);
       }
@@ -116,7 +119,7 @@ export class InpatientReportComponent implements OnInit {
 
   generate(): void {
     if (!this.selectedWardCode) {
-      this.errorMessage.set('Please select a ward first.');
+      this.errorMessage.set(this.i18n.t('reports.pd103.selectWard'));
       return;
     }
 
@@ -141,7 +144,7 @@ export class InpatientReportComponent implements OnInit {
       },
       error: (error) => {
         this.isLoading.set(false);
-        this.errorMessage.set(error?.error?.message ?? 'Unable to generate report data.');
+        this.errorMessage.set(error?.error?.message ?? this.i18n.t('reports.pd103.generateError'));
       }
     });
   }
@@ -173,7 +176,7 @@ export class InpatientReportComponent implements OnInit {
 
   startEdit(): void {
     if (!this.canEditReport()) {
-      this.errorMessage.set('Only ADMIN users can edit this report.');
+      this.errorMessage.set(this.i18n.t('reports.pd103.adminOnlyEdit'));
       return;
     }
     this.successMessage.set('');
@@ -192,12 +195,12 @@ export class InpatientReportComponent implements OnInit {
   saveEdit(): void {
     const updates = this.buildUpdates();
     if (updates.length === 0) {
-      this.successMessage.set('No changes to save.');
+      this.successMessage.set(this.i18n.t('reports.pd103.noChanges'));
       this.isEditMode.set(false);
       return;
     }
     if (!this.ticketNo.trim()) {
-      this.errorMessage.set('Sila masukkan No. Tiket sebelum menyimpan.');
+      this.errorMessage.set(this.i18n.t('reports.pd103.ticketRequired'));
       return;
     }
 
@@ -222,11 +225,11 @@ export class InpatientReportComponent implements OnInit {
         this.isSaving.set(false);
         this.isEditMode.set(false);
         this.ticketNo = '';
-        this.successMessage.set('Report data updated successfully.');
+        this.successMessage.set(this.i18n.t('reports.pd103.saveSuccess'));
       },
       error: (error) => {
         this.isSaving.set(false);
-        this.errorMessage.set(error?.status === 403 ? 'Only ADMIN users can save report changes.' : (error?.error?.message ?? 'Unable to save report changes.'));
+        this.errorMessage.set(error?.status === 403 ? this.i18n.t('reports.pd103.adminOnlySave') : (error?.error?.message ?? this.i18n.t('reports.pd103.saveError')));
       }
     });
   }
