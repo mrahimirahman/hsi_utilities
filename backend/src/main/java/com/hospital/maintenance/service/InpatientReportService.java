@@ -214,7 +214,7 @@ public class InpatientReportService {
                 .addValue("editedAt", new Timestamp(System.currentTimeMillis())));
     }
 
-    private String metricLabel(int metricIndex) {
+    public String metricLabel(int metricIndex) {
         switch (metricIndex) {
             case 1:
                 return "Row 4 - Dibawa dari hari kelmarin";

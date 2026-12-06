@@ -2,17 +2,17 @@
   <header class="page-header">
     <div class="page-header__text">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <span>HSI Reports</span>
+        <span>{{ 'reports.menu.title' | t }}</span>
         <span class="material-symbols-outlined icon-sm">chevron_right</span>
-        <span class="current">Audit Log</span>
+        <span class="current">{{ 'reports.audit.breadcrumb' | t }}</span>
       </nav>
-      <h1 class="page-title">Report Audit Log</h1>
-      <p class="page-subtitle">Semak perubahan angka PD103 mengikut pengguna, wad, dan tarikh laporan.</p>
+      <h1 class="page-title">{{ 'reports.audit.title' | t }}</h1>
+      <p class="page-subtitle">{{ 'reports.audit.subtitle' | t }}</p>
     </div>
     <div class="page-actions">
       <span class="badge badge-brand">
         <span class="material-symbols-outlined icon-sm">shield_person</span>
-        ADMIN only
+        {{ 'reports.audit.adminOnly' | t }}
       </span>
     </div>
   </header>
@@ -21,32 +21,32 @@
     <div class="stat-card">
       <div class="stat-card__top">
         <div>
-          <div class="label-caps">Rekod Pindaan</div>
+          <div class="label-caps">{{ 'reports.audit.transactions' | t }}</div>
           <div class="stat-value">{{ isLoading() ? '—' : entries().length }}</div>
         </div>
         <span class="icon-tile"><span class="material-symbols-outlined">history</span></span>
       </div>
-      <div class="stat-meta">Bagi penapis semasa</div>
+      <div class="stat-meta">{{ 'reports.audit.currentFilter' | t }}</div>
     </div>
     <div class="stat-card">
       <div class="stat-card__top">
         <div>
-          <div class="label-caps">Pengguna</div>
+          <div class="label-caps">{{ 'reports.audit.users' | t }}</div>
           <div class="stat-value">{{ isLoading() ? '—' : uniqueUserCount() }}</div>
         </div>
         <span class="icon-tile"><span class="material-symbols-outlined">group</span></span>
       </div>
-      <div class="stat-meta">Pengguna yang membuat pindaan</div>
+      <div class="stat-meta">{{ 'reports.audit.usersMeta' | t }}</div>
     </div>
     <div class="stat-card">
       <div class="stat-card__top">
         <div>
-          <div class="label-caps">Wad</div>
-          <div class="stat-value">{{ isLoading() ? '—' : uniqueWardCount() }}</div>
+          <div class="label-caps">{{ 'reports.audit.noTicket' | t }}</div>
+          <div class="stat-value">{{ isLoading() ? '—' : noTicketCount() }}</div>
         </div>
-        <span class="icon-tile"><span class="material-symbols-outlined">bed</span></span>
+        <span class="icon-tile"><span class="material-symbols-outlined">confirmation_number</span></span>
       </div>
-      <div class="stat-meta">{{ isLoading() ? '' : uniqueReportDateCount() }} tarikh laporan terlibat</div>
+      <div class="stat-meta">{{ 'reports.audit.noTicketMeta' | t }}</div>
     </div>
   </div>
 
@@ -54,38 +54,49 @@
     <div class="card-header">
       <h2 class="card-title">
         <span class="material-symbols-outlined">filter_alt</span>
-        Penapis
+        {{ 'reports.audit.filters' | t }}
       </h2>
     </div>
     <div class="card-body">
-      <div class="audit-filters">
+      <form class="audit-filters" (ngSubmit)="loadAuditLog()">
         <label class="field">
-          <span class="field-label">Ward</span>
-          <div class="input-group">
-            <span class="material-symbols-outlined">bed</span>
-            <select class="select" [(ngModel)]="selectedWardCode">
-              <option value="">All Wards</option>
-              <option *ngFor="let ward of wards()" [value]="ward.code">{{ ward.name }}</option>
-            </select>
-          </div>
+          <span class="field-label">{{ 'reports.audit.fromDate' | t }}</span>
+          <input class="input" type="date" name="fromDate" [(ngModel)]="fromDate" required>
         </label>
 
         <label class="field">
-          <span class="field-label">Report Date</span>
-          <input class="input" type="date" [(ngModel)]="selectedDate">
+          <span class="field-label">{{ 'reports.audit.toDate' | t }}</span>
+          <input class="input" type="date" name="toDate" [(ngModel)]="toDate" required>
+        </label>
+
+        <label class="field">
+          <span class="field-label">{{ 'reports.audit.module' | t }}</span>
+          <select class="select" name="module" [(ngModel)]="selectedModule">
+            <option value="">{{ 'reports.audit.allModules' | t }}</option>
+            <option *ngFor="let module of modules" [value]="module.code">{{ module.labelKey | t }}</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field-label">{{ 'reports.audit.searchLabel' | t }}</span>
+          <div class="input-group">
+            <span class="material-symbols-outlined">search</span>
+            <input class="input" type="text" name="q" [(ngModel)]="searchText" maxlength="100"
+                   [placeholder]="'reports.audit.searchPlaceholder' | t">
+          </div>
         </label>
 
         <div class="audit-filter-actions">
           <button type="button" class="btn btn-ghost" (click)="resetFilters()" [disabled]="isLoading()">
             <span class="material-symbols-outlined">restart_alt</span>
-            Reset
+            {{ 'common.reset' | t }}
           </button>
-          <button type="button" class="btn btn-primary" (click)="loadAuditLog()" [disabled]="isLoading()">
+          <button type="submit" class="btn btn-primary" [disabled]="isLoading()">
             <span class="material-symbols-outlined" [class.spin]="isLoading()">refresh</span>
-            Refresh
+            {{ 'common.refresh' | t }}
           </button>
         </div>
-      </div>
+      </form>
     </div>
   </div>
 
@@ -94,23 +105,61 @@
     <span>{{ errorMessage() }}</span>
   </div>
 
+  <div class="alert alert-warning" *ngIf="!isLoading() && truncated()" role="status">
+    <span class="material-symbols-outlined">warning</span>
+    <span>{{ 'reports.audit.truncated' | t: { n: entries().length } }}</span>
+  </div>
+
+  <div class="alert alert-warning" *ngIf="!isLoading() && unavailableSources().length" role="status">
+    <span class="material-symbols-outlined">warning</span>
+    <span>{{ 'reports.audit.unavailable' | t: { sources: unavailableSources().join(', ') } }}</span>
+  </div>
+
+  <ng-template #recordInfo let-entry>
+    <ng-container *ngIf="entry.module === 'PD103'; else patientRecord">
+      <div>{{ entry.wardName || entry.wardCode }}</div>
+      <div class="user-meta">{{ 'reports.audit.reportDate' | t }}: <span class="tnum">{{ entry.reportDate }}</span></div>
+      <div class="user-meta">{{ 'reports.audit.discipline' | t }}: {{ entry.disciplineName }}</div>
+      <div class="user-meta">{{ entry.metricLabel }}</div>
+    </ng-container>
+    <ng-template #patientRecord>
+      <div *ngIf="entry.patientMrn" class="mono">MRN {{ entry.patientMrn }}</div>
+      <div *ngIf="entry.encounterId" class="user-meta">{{ 'reports.audit.encounter' | t }} <span class="mono">{{ entry.encounterId }}</span></div>
+      <div *ngIf="entry.targetTable || entry.targetKey" class="user-meta mono">{{ entry.targetTable }} {{ entry.targetKey }}</div>
+    </ng-template>
+  </ng-template>
+
+  <ng-template #changeList let-entry>
+    <ul class="change-list" *ngIf="entry.changes.length; else noChanges">
+      <li *ngFor="let change of entry.changes" [class.unchanged]="!isChanged(change)">
+        <span class="change-field">{{ fieldLabel(change.field) }}</span>
+        <span class="diff">
+          <span class="diff-old">{{ change.before ?? '—' }}</span>
+          <span class="material-symbols-outlined icon-sm diff-arrow">arrow_forward</span>
+          <span class="diff-new">{{ change.after ?? '—' }}</span>
+        </span>
+      </li>
+    </ul>
+    <ng-template #noChanges><span class="muted">{{ 'reports.audit.noChanges' | t }}</span></ng-template>
+  </ng-template>
+
   <div class="card">
     <div class="card-header">
       <h2 class="card-title">
         <span class="material-symbols-outlined">manage_history</span>
-        Jejak Pindaan PD103
-        <span class="badge badge-neutral" *ngIf="!isLoading()">{{ entries().length }} entri</span>
+        {{ 'reports.audit.trail' | t }}
+        <span class="badge badge-neutral" *ngIf="!isLoading()">{{ 'reports.audit.entryCount' | t: { n: entries().length } }}</span>
       </h2>
     </div>
 
     <div class="empty-state" *ngIf="isLoading()">
       <span class="material-symbols-outlined spin">progress_activity</span>
-      <span>Loading audit log...</span>
+      <span>{{ 'reports.audit.loading' | t }}</span>
     </div>
 
     <div class="empty-state" *ngIf="!isLoading() && entries().length === 0">
       <span class="material-symbols-outlined">search_off</span>
-      <span>No audit records found for the current filter.</span>
+      <span>{{ 'reports.audit.empty' | t }}</span>
     </div>
 
     <ng-container *ngIf="!isLoading() && entries().length > 0">
@@ -119,16 +168,14 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Edited At</th>
-              <th>User</th>
-              <th>Ticket No</th>
-              <th>Ward</th>
-              <th>Report Date</th>
-              <th>Discipline</th>
-              <th>Field</th>
-              <th>Male</th>
-              <th>Female</th>
-              <th class="center">Action</th>
+              <th>{{ 'reports.audit.col.editedAt' | t }}</th>
+              <th>{{ 'common.user' | t }}</th>
+              <th>{{ 'reports.audit.module' | t }}</th>
+              <th>{{ 'common.ticketNo' | t }}</th>
+              <th>{{ 'reports.audit.col.record' | t }}</th>
+              <th>{{ 'reports.audit.col.changes' | t }}</th>
+              <th>{{ 'reports.audit.col.reason' | t }}</th>
+              <th class="center">{{ 'common.actions' | t }}</th>
             </tr>
           </thead>
           <tbody>
@@ -138,28 +185,14 @@
                 <div class="user-name">{{ entry.editedName || entry.editedBy }}</div>
                 <div class="user-meta">{{ entry.editedBy }}<span *ngIf="entry.editedRole"> · {{ entry.editedRole }}</span></div>
               </td>
+              <td><span class="badge badge-info">{{ moduleLabel(entry.module) }}</span></td>
               <td class="mono nowrap">{{ entry.ticketNo || '-' }}</td>
-              <td>{{ entry.wardName || entry.wardCode }}</td>
-              <td class="tnum nowrap">{{ entry.reportDate }}</td>
-              <td>{{ entry.disciplineName || entry.disciplineCode }}</td>
-              <td>{{ entry.metricLabel }}</td>
-              <td class="nowrap">
-                <span class="diff">
-                  <span class="diff-old">{{ entry.previousMale }}</span>
-                  <span class="material-symbols-outlined icon-sm diff-arrow">arrow_forward</span>
-                  <span class="diff-new">{{ entry.newMale }}</span>
-                </span>
-              </td>
-              <td class="nowrap">
-                <span class="diff">
-                  <span class="diff-old">{{ entry.previousFemale }}</span>
-                  <span class="material-symbols-outlined icon-sm diff-arrow">arrow_forward</span>
-                  <span class="diff-new">{{ entry.newFemale }}</span>
-                </span>
-              </td>
+              <td><ng-container *ngTemplateOutlet="recordInfo; context: { $implicit: entry }"></ng-container></td>
+              <td><ng-container *ngTemplateOutlet="changeList; context: { $implicit: entry }"></ng-container></td>
+              <td class="reason">{{ entry.reason || '-' }}</td>
               <td class="center">
-                <button type="button" class="btn btn-tonal btn-sm" (click)="openReport(entry)">
-                  Open Report
+                <button type="button" class="btn btn-tonal btn-sm" *ngIf="entry.module === 'PD103'" (click)="openReport(entry)">
+                  {{ 'reports.menu.openReport' | t }}
                   <span class="material-symbols-outlined icon-sm">open_in_new</span>
                 </button>
               </td>
@@ -172,7 +205,7 @@
       <ul class="audit-cards">
         <li class="audit-card" *ngFor="let entry of entries()">
           <div class="audit-card__top">
-            <span class="badge badge-info">{{ entry.reportCode || 'PD103' }}</span>
+            <span class="badge badge-info">{{ moduleLabel(entry.module) }}</span>
             <span class="tnum muted audit-card__time">{{ entry.editedAt }}</span>
           </div>
 
@@ -185,34 +218,15 @@
           </div>
 
           <dl class="audit-card__details">
-            <div><dt>Ticket No</dt><dd class="mono">{{ entry.ticketNo || '-' }}</dd></div>
-            <div><dt>Ward</dt><dd>{{ entry.wardName || entry.wardCode }}</dd></div>
-            <div><dt>Report Date</dt><dd class="tnum">{{ entry.reportDate }}</dd></div>
-            <div><dt>Discipline</dt><dd>{{ entry.disciplineName || entry.disciplineCode }}</dd></div>
-            <div><dt>Field</dt><dd>{{ entry.metricLabel }}</dd></div>
+            <div><dt>{{ 'common.ticketNo' | t }}</dt><dd class="mono">{{ entry.ticketNo || '-' }}</dd></div>
+            <div><dt>{{ 'reports.audit.col.record' | t }}</dt><dd><ng-container *ngTemplateOutlet="recordInfo; context: { $implicit: entry }"></ng-container></dd></div>
+            <div *ngIf="entry.reason"><dt>{{ 'reports.audit.col.reason' | t }}</dt><dd>{{ entry.reason }}</dd></div>
           </dl>
 
-          <div class="audit-card__diffs">
-            <div>
-              <span class="label-caps">Male</span>
-              <span class="diff">
-                <span class="diff-old">{{ entry.previousMale }}</span>
-                <span class="material-symbols-outlined icon-sm diff-arrow">arrow_forward</span>
-                <span class="diff-new">{{ entry.newMale }}</span>
-              </span>
-            </div>
-            <div>
-              <span class="label-caps">Female</span>
-              <span class="diff">
-                <span class="diff-old">{{ entry.previousFemale }}</span>
-                <span class="material-symbols-outlined icon-sm diff-arrow">arrow_forward</span>
-                <span class="diff-new">{{ entry.newFemale }}</span>
-              </span>
-            </div>
-          </div>
+          <ng-container *ngTemplateOutlet="changeList; context: { $implicit: entry }"></ng-container>
 
-          <button type="button" class="btn btn-tonal btn-block" (click)="openReport(entry)">
-            Open Report
+          <button type="button" class="btn btn-tonal btn-block" *ngIf="entry.module === 'PD103'" (click)="openReport(entry)">
+            {{ 'reports.menu.openReport' | t }}
             <span class="material-symbols-outlined">chevron_right</span>
           </button>
         </li>
