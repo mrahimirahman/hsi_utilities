@@ -50,6 +50,8 @@ Windows Server alternative (see [deploy/windows/README.md](deploy/windows/README
 
 Full deploy procedure (Ubuntu target `10.29.59.55`, nginx + systemd, backend on port `18080` behind nginx on `8081`) lives in [docs/HSI_UTILITIES_TECHNICAL_DEPLOYMENT_SOP.md](docs/HSI_UTILITIES_TECHNICAL_DEPLOYMENT_SOP.md). Release env file: [deploy/ubuntu/env/hsi-utilities-backend.env](deploy/ubuntu/env/hsi-utilities-backend.env) — this is the source of truth for prod config, NOT `application.properties`.
 
+Post-deploy smoke tests live in `deploy/smoke/` (`api-smoke.js` and the Playwright `ui-smoke.js`, settings via `SMOKE_*` env vars; read-only unless `SMOKE_WRITE=1`, which makes two reversible writes on a test DB). Run both after a deploy or restart.
+
 Schema changes ship as dated, idempotent SQL scripts in `deploy/sql/` (e.g. `2026-11-25_discharge_death_ticket.sql`). They mirror what the backend's lazy `ensure...Table()` code does at runtime, for servers where the app's DB account lacks CREATE/ALTER rights. When you change a lazy-created table, update or add a matching script.
 
 ## Architecture notes that span files
