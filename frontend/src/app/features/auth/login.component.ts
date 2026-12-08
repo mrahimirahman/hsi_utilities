@@ -27,8 +27,8 @@ export class LoginComponent {
     private readonly i18n: I18nService
   ) {
     this.form = this.formBuilder.nonNullable.group({
-      username: ['admin', Validators.required],
-      password: ['admin123', Validators.required]
+      username: ['', Validators.required],
+      password: ['', Validators.required]
     });
   }
 

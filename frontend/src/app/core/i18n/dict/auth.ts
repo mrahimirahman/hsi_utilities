@@ -32,7 +32,6 @@ export const AUTH_DICT: Dictionary = {
   'auth.login': { ms: 'Log Masuk', en: 'Log In' },
   'auth.signingIn': { ms: 'Sedang log masuk...', en: 'Signing in...' },
   'auth.loginFailed': { ms: 'Log masuk gagal. Sila cuba lagi.', en: 'Login failed. Please try again.' },
-  'auth.defaultAccess': { ms: 'Akses lalai:', en: 'Default access:' },
-  'auth.withAi': { ms: 'Dengan Pembantu AI', en: 'With AI Assistant' },
+  'auth.ssoHint': { ms: 'Guna User ID dan kata laluan HIS@KKM (SSO).', en: 'Use your HIS@KKM (SSO) user ID and password.' },
   'auth.copyright': { ms: 'Hak Cipta Terpelihara', en: 'All Rights Reserved' }
 };

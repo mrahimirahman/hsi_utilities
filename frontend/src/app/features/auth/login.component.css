@@ -298,10 +298,6 @@
   color: var(--text-soft);
 }
 
-.ai-pill {
-  margin-left: auto;
-}
-
 .login-footer {
   display: flex;
   flex-wrap: wrap;
@@ -368,10 +364,6 @@
   .intro-copy h1 {
     font-size: 20px;
     line-height: 28px;
-  }
-
-  .ai-pill {
-    margin-left: 0;
   }
 
   .login-footer {
