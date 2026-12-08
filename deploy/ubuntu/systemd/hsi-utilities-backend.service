@@ -8,7 +8,7 @@ User=hsiapp
 Group=hsiapp
 WorkingDirectory=/opt/hsi-utilities
 EnvironmentFile=/etc/hsi-utilities/hsi-utilities-backend.env
-ExecStart=/usr/bin/java -jar /opt/hsi-utilities/maintenance-system-0.0.1-SNAPSHOT.jar --spring.config.additional-location=file:/etc/hsi-utilities/
+ExecStart=/usr/bin/java --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.io=ALL-UNNAMED -jar /opt/hsi-utilities/maintenance-system-0.0.1-SNAPSHOT.jar --spring.config.additional-location=file:/etc/hsi-utilities/
 SuccessExitStatus=143
 Restart=always
 RestartSec=10

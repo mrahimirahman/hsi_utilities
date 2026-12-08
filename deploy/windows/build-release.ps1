@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 
-$root = 'C:\trae_ai\hsi_utilities'
+$root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $release = Join-Path $root 'release'
 $backend = Join-Path $root 'backend'
 $frontend = Join-Path $root 'frontend'

@@ -13,7 +13,7 @@ APP_LOG="/var/log/hsi-utilities"
 apt-get update
 apt-get install -y nginx unzip curl || true
 if ! command -v java >/dev/null 2>&1; then
-  apt-get install -y openjdk-8-jre-headless || apt-get install -y openjdk-11-jre-headless
+  apt-get install -y openjdk-17-jre-headless
 fi
 
 id -u "$APP_USER" >/dev/null 2>&1 || useradd --system --home "$APP_HOME" --shell /usr/sbin/nologin "$APP_USER"
