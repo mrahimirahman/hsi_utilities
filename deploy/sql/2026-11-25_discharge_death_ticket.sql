@@ -36,7 +36,8 @@ CREATE TABLE IF NOT EXISTS discharge_date_audit (
     PRIMARY KEY (id),
     KEY idx_discharge_date_audit_encounter (encounter_id),
     KEY idx_discharge_date_audit_mrn (patient_mrn),
-    KEY idx_discharge_date_audit_user (edited_by, edited_at)
+    KEY idx_discharge_date_audit_user (edited_by, edited_at),
+    KEY idx_discharge_date_audit_edited_at (edited_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 -- Columns added after the first release of discharge_date_audit (order matters: module before ticket_no)
@@ -86,7 +87,8 @@ CREATE TABLE IF NOT EXISTS report_edit_audit (
     edited_at DATETIME NOT NULL,
     PRIMARY KEY (id),
     KEY idx_report_edit_audit_lookup (report_code, ward_code, report_date),
-    KEY idx_report_edit_audit_user (edited_by, edited_at)
+    KEY idx_report_edit_audit_user (edited_by, edited_at),
+    KEY idx_report_edit_audit_edited_at (edited_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 SET @sql = (SELECT IF(COUNT(*) = 0,

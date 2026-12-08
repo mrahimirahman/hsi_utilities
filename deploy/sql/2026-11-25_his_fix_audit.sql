@@ -21,5 +21,6 @@ CREATE TABLE IF NOT EXISTS his_fix_audit (
   PRIMARY KEY (id),
   KEY idx_his_fix_audit_mrn (patient_mrn), KEY idx_his_fix_audit_encounter (encounter_id),
   KEY idx_his_fix_audit_ticket (ticket_no), KEY idx_his_fix_audit_module (module, edited_at),
-  KEY idx_his_fix_audit_user (edited_by, edited_at)
+  KEY idx_his_fix_audit_user (edited_by, edited_at),
+    KEY idx_his_fix_audit_edited_at (edited_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;

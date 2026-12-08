@@ -157,7 +157,7 @@ public class InpatientReportService {
     private int saveMetricValue(String wardCode, String reportDate, ReportCellUpdate update) {
         String sql = "UPDATE pd104 SET pd104_male" + update.getMetricIndex() + " = :male, pd104_female" + update.getMetricIndex() + " = :female "
                 + "WHERE ward_code = :wardCode "
-                + "AND DATE(pd104_date) = STR_TO_DATE(:reportDate, '%Y-%m-%d') "
+                + "AND pd104_date >= STR_TO_DATE(:reportDate, '%Y-%m-%d') AND pd104_date < DATE_ADD(STR_TO_DATE(:reportDate, '%Y-%m-%d'), INTERVAL 1 DAY) "
                 + "AND discipline_code = :disciplineCode";
 
         MapSqlParameterSource params = new MapSqlParameterSource()
@@ -173,7 +173,7 @@ public class InpatientReportService {
     private MetricSnapshot loadCurrentMetricValue(String wardCode, String reportDate, ReportCellUpdate update) {
         String sql = "SELECT pd104_male" + update.getMetricIndex() + " AS male_value, pd104_female" + update.getMetricIndex() + " AS female_value "
                 + "FROM pd104 WHERE ward_code = :wardCode "
-                + "AND DATE(pd104_date) = STR_TO_DATE(:reportDate, '%Y-%m-%d') "
+                + "AND pd104_date >= STR_TO_DATE(:reportDate, '%Y-%m-%d') AND pd104_date < DATE_ADD(STR_TO_DATE(:reportDate, '%Y-%m-%d'), INTERVAL 1 DAY) "
                 + "AND discipline_code = :disciplineCode";
 
         List<MetricSnapshot> snapshots = namedParameterJdbcTemplate.query(
@@ -282,7 +282,8 @@ public class InpatientReportService {
                             + "edited_at DATETIME NOT NULL, "
                             + "PRIMARY KEY (id), "
                             + "KEY idx_report_edit_audit_lookup (report_code, ward_code, report_date), "
-                            + "KEY idx_report_edit_audit_user (edited_by, edited_at)"
+                            + "KEY idx_report_edit_audit_user (edited_by, edited_at), "
+                            + "KEY idx_report_edit_audit_edited_at (edited_at)"
                             + ") ENGINE=InnoDB DEFAULT CHARSET=utf8"
             );
             // Tables created before Ticket No became mandatory lack this column.
@@ -294,6 +295,7 @@ public class InpatientReportService {
                 namedParameterJdbcTemplate.getJdbcOperations().execute(
                         "ALTER TABLE report_edit_audit ADD COLUMN ticket_no VARCHAR(50) AFTER new_female");
             }
+            addAuditIndexIfMissing("idx_report_edit_audit_edited_at", "edited_at");
             auditTableInitialized = true;
         }
     }
@@ -425,7 +427,7 @@ public class InpatientReportService {
                 + "FROM pd104 a "
                 + "LEFT JOIN ref_generaldisciplines b ON b.discipline_code = a.discipline_code "
                 + "WHERE a.ward_code = :wardCode "
-                + "AND DATE(a.pd104_date) = STR_TO_DATE(:reportDate, '%Y-%m-%d') "
+                + "AND a.pd104_date >= STR_TO_DATE(:reportDate, '%Y-%m-%d') AND a.pd104_date < DATE_ADD(STR_TO_DATE(:reportDate, '%Y-%m-%d'), INTERVAL 1 DAY) "
                 + "ORDER BY CAST(a.discipline_code AS UNSIGNED), a.discipline_code";
     }
     private static class MetricSnapshot {
@@ -463,5 +465,16 @@ public class InpatientReportService {
         private String disciplineName;
         private int[] male;
         private int[] female;
+    }
+    // Audit Log and Ticket Report filter on edited_at; tables created before 2026-12-08 lack this index.
+    private void addAuditIndexIfMissing(String indexName, String columns) {
+        Integer count = namedParameterJdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM information_schema.statistics "
+                        + "WHERE table_schema = DATABASE() AND table_name = 'report_edit_audit' AND index_name = :indexName",
+                new MapSqlParameterSource("indexName", indexName), Integer.class);
+        if (count == null || count == 0) {
+            namedParameterJdbcTemplate.getJdbcOperations().execute(
+                    "ALTER TABLE report_edit_audit ADD INDEX " + indexName + " (" + columns + ")");
+        }
     }
 }

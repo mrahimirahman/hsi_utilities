@@ -283,13 +283,26 @@ public class HisFixSupport {
                             + "PRIMARY KEY (id), "
                             + "KEY idx_his_fix_audit_mrn (patient_mrn), KEY idx_his_fix_audit_encounter (encounter_id), "
                             + "KEY idx_his_fix_audit_ticket (ticket_no), KEY idx_his_fix_audit_module (module, edited_at), "
-                            + "KEY idx_his_fix_audit_user (edited_by, edited_at)"
+                            + "KEY idx_his_fix_audit_user (edited_by, edited_at), "
+                            + "KEY idx_his_fix_audit_edited_at (edited_at)"
                             + ") ENGINE=InnoDB DEFAULT CHARSET=utf8");
+            addAuditIndexIfMissing("idx_his_fix_audit_edited_at", "edited_at");
             auditTableInitialized = true;
         }
     }
 
     private boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
+    }
+    // Audit Log and Ticket Report filter on edited_at; tables created before 2026-12-08 lack this index.
+    private void addAuditIndexIfMissing(String indexName, String columns) {
+        Integer count = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM information_schema.statistics "
+                        + "WHERE table_schema = DATABASE() AND table_name = 'his_fix_audit' AND index_name = :indexName",
+                new MapSqlParameterSource("indexName", indexName), Integer.class);
+        if (count == null || count == 0) {
+            jdbc.getJdbcOperations().execute(
+                    "ALTER TABLE his_fix_audit ADD INDEX " + indexName + " (" + columns + ")");
+        }
     }
 }

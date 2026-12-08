@@ -7,6 +7,7 @@ Run them after every deploy or restart. Both print one PASS/FAIL line per check 
 | --- | --- | --- |
 | `api-smoke.js` | Node 20+ | Login/session, wards, PD103 grid, DAMA report + Excel, discharge/death searches, ticket dashboard/list/Excel, audit trail, all HIS fix searches and lookups, validation errors (400), missing session (401), non-admin access (403). |
 | `ui-smoke.js` | Node 20+, `playwright-core`, Google Chrome | Logs in through the real screens: language toggle, manual PDF link, every page loads without an error banner or console error, PD103 generate, discharge search, all HIS fix searches, logout. |
+| `IndexAudit.java` | Java 17+, the MySQL driver jar from the Maven cache | Read-only index check: `SHOW INDEX` and row estimates for the 23 tables the app touches, then `EXPLAIN` for every statement in the SQL reference. Run it after any SQL change; results and the per-query index requirements are in `docs/HIS_INDEX_COVERAGE.md`. |
 
 ## Settings (environment variables)
 
@@ -40,6 +41,12 @@ node ui-smoke.js
 ```
 
 Add `$env:SMOKE_WRITE = '1'` for the reversible writes on a test database.
+
+Index check (connects directly to the database with the backend's env file; needs network access to it):
+
+```powershell
+java -cp "$env:USERPROFILE\.m2\repository\mysql\mysql-connector-java\5.1.49\mysql-connector-java-5.1.49.jar" IndexAudit.java C:\hsi-utilities\hsi-utilities\hsi-utilities-backend.env > audit.txt
+```
 
 Typical first-run problem: `api-smoke.js` fails at login with a connection error. Check that nginx (`:8081`) and the
 backend (`:8080`) are listening (`STATUS-HSI.bat` on a portable install) and that the backend can reach the database

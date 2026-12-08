@@ -354,7 +354,8 @@ public class DischargeDateService {
                             + "PRIMARY KEY (id), "
                             + "KEY idx_discharge_date_audit_encounter (encounter_id), "
                             + "KEY idx_discharge_date_audit_mrn (patient_mrn), "
-                            + "KEY idx_discharge_date_audit_user (edited_by, edited_at)"
+                            + "KEY idx_discharge_date_audit_user (edited_by, edited_at), "
+                            + "KEY idx_discharge_date_audit_edited_at (edited_at)"
                             + ") ENGINE=InnoDB DEFAULT CHARSET=utf8"
             );
             // Tables created before the Update Death Date menu existed lack these columns.
@@ -364,6 +365,7 @@ public class DischargeDateService {
             addAuditColumnIfMissing("ticket_no", "VARCHAR(50) AFTER module");
             namedParameterJdbcTemplate.getJdbcOperations().update(
                     "UPDATE discharge_date_audit SET module = '" + MODE_DISCHARGE + "' WHERE module IS NULL");
+            addAuditIndexIfMissing("idx_discharge_date_audit_edited_at", "edited_at");
             auditTableInitialized = true;
         }
     }
@@ -438,5 +440,16 @@ public class DischargeDateService {
 
     private boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
+    }
+    // Audit Log and Ticket Report filter on edited_at; tables created before 2026-12-08 lack this index.
+    private void addAuditIndexIfMissing(String indexName, String columns) {
+        Integer count = namedParameterJdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM information_schema.statistics "
+                        + "WHERE table_schema = DATABASE() AND table_name = 'discharge_date_audit' AND index_name = :indexName",
+                new MapSqlParameterSource("indexName", indexName), Integer.class);
+        if (count == null || count == 0) {
+            namedParameterJdbcTemplate.getJdbcOperations().execute(
+                    "ALTER TABLE discharge_date_audit ADD INDEX " + indexName + " (" + columns + ")");
+        }
     }
 }
