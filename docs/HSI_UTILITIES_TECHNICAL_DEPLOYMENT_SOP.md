@@ -1,5 +1,10 @@
 # HSI Utilities Technical Deployment SOP
 
+> **Updated guide (08/12/2026):** for a new Ubuntu install, use the
+> [HSI Utilities – Ubuntu Server Installation Guide](https://claude.ai/artifact/QmTndcbxgusESUnpDLS3LB).
+> It covers Java 17, the `--add-opens` flags in the systemd unit, backend port 8080 and smoke tests.
+> Some steps below are out of date (Java 8/11, port 18080).
+
 Tarikh: 05/04/2026
 
 ## 1. Tujuan

@@ -86,6 +86,8 @@ Schema changes ship as dated, idempotent SQL scripts in `deploy/sql/` (e.g. `202
 
 `docs/` holds the handover (`HSI_UTILITIES_HANDOVER_2026-04-05.md`), the request backlog, and staging / post-deploy checklists. The HIS fix utilities have a design spec and implementation plan in `docs/superpowers/specs/` and `docs/superpowers/plans/`, and the staging dry-run procedure in `docs/HIS_FIX_STAGING_DRY_RUN.md`. DB setup SQL lives in `notes_05042026.txt` at the repo root. `application.properties` currently points the local backend at `10.29.59.55` (the staging DB, as `root`); the old dev host `10.29.217.205` is commented out. With `ddl-auto=update`, running the backend locally can therefore alter the staging `his_kkm` schema and writes go to staging data — check which URL is active before running write paths. The release env file sets prod/staging config.
 
+The current Ubuntu install guide (English, written from the 2026-12-08 install on `10.72.101.24`, with screenshots) is the Claude Docs page https://claude.ai/artifact/QmTndcbxgusESUnpDLS3LB; its images are kept in `docs/install-guide/img/`. It supersedes the install steps in `HSI_UTILITIES_TECHNICAL_DEPLOYMENT_SOP.md` (that SOP still says Java 8/11 and port 18080).
+
 ## Shared memory (dev notes)
 
 The user develops on more than one laptop. Keep persistent notes (lessons learned, user preferences, pending work) in THIS section so they travel with `git pull`. Do not store them only in Claude's local per-machine memory. Add dated entries; remove ones that become wrong.
