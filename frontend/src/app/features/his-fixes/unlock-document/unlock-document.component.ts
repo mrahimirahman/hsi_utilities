@@ -21,7 +21,9 @@ interface DocumentLockRow {
 }
 
 const SLUG = 'unlock-document';
-const MAX_IDS = 50;
+// Same caps as UnlockDocumentService (MAX_IDS, MAX_ROWS).
+const MAX_IDS = 1000;
+const MAX_ROWS = 1000;
 
 @Component({
   selector: 'app-unlock-document',
@@ -31,6 +33,7 @@ const MAX_IDS = 50;
 })
 export class UnlockDocumentComponent {
   readonly rows = signal<DocumentLockRow[]>([]);
+  readonly maxRows = MAX_ROWS;
   readonly selectedIds = signal<number[]>([]);
   readonly auditEntries = signal<HisFixAuditEntry[]>([]);
   readonly errorMessage = signal('');

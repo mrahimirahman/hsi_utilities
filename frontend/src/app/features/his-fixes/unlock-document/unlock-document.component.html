@@ -27,7 +27,8 @@
   <section shellResults class="card" *ngIf="hasSearched()">
     <div class="card-header">
       <h2 class="card-title"><span class="step-badge">2</span> {{ 'hisfix.unlockDocument.step2' | t }}</h2>
-      <span class="badge badge-neutral" *ngIf="rows().length > 0">{{ 'hisfix.shell.recordsFound' | t: { n: rows().length } }}</span>
+      <span class="badge badge-neutral" *ngIf="rows().length > 0 && rows().length < maxRows">{{ 'hisfix.shell.recordsFound' | t: { n: rows().length } }}</span>
+      <span class="badge badge-warning" *ngIf="rows().length >= maxRows">{{ 'hisfix.unlockDocument.capped' | t: { n: maxRows } }}</span>
     </div>
 
     <div class="empty-state" *ngIf="!isSearching() && rows().length === 0 && !errorMessage()">

@@ -84,6 +84,10 @@ export const HISFIX_A_DICT: Dictionary = {
     ms: 'document_detail_access ({n} rekod): access_flag 1 → 0',
     en: 'document_detail_access ({n} record(s)): access_flag 1 → 0'
   },
+  'hisfix.unlockDocument.capped': {
+    ms: '{n} rekod terkini dipaparkan; buka kunci, kemudian cari semula untuk baki',
+    en: 'Latest {n} records shown; unlock them, then search again for the rest',
+  },
   'hisfix.unlockDocument.maxDocs': { ms: 'Maksimum {max} dokumen sekali gus.', en: 'Maximum {max} documents at a time.' },
   'hisfix.unlockDocument.confirm': {
     ms: 'Buka kunci {n} dokumen untuk MRN {mrn}.\naccess_flag: 1 -> 0',

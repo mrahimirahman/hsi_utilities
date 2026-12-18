@@ -29,7 +29,9 @@ public class UnlockDocumentService {
 
     public static final String MODULE = "UNLOCK_DOCUMENT";
 
-    private static final int MAX_IDS = 50;
+    private static final int MAX_IDS = 1000;
+    // Search cap (newest first); the screen says "latest N" when a patient reaches it.
+    public static final int MAX_ROWS = 1000;
     private static final String CHANGED = "Rekod telah berubah, sila cari semula.";
 
     private static final String SELECT_ROW = "SELECT x.doc_detail_access_id, x.doc_detail_id, d.encounter_id, "
@@ -59,7 +61,7 @@ public class UnlockDocumentService {
 
     public List<DocumentLockRow> search(String mrn) {
         List<String> candidates = support.mrnCandidates(mrn);
-        return jdbc.query(SELECT_ROW + SCOPE + "ORDER BY x.datetime_open, x.doc_detail_access_id LIMIT 200",
+        return jdbc.query(SELECT_ROW + SCOPE + "ORDER BY x.datetime_open DESC, x.doc_detail_access_id DESC LIMIT " + MAX_ROWS,
                 new MapSqlParameterSource("mrns", candidates), rowMapper());
     }
 
